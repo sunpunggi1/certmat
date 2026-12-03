@@ -1,5 +1,6 @@
 # CertMat: Certified Robust Phase and Elastic Stability Verifier
 
+[![ChemRxiv](https://img.shields.io/badge/ChemRxiv-10.26434%2Fchemrxiv.15012737%2Fv1-B91C1C.svg)](https://doi.org/10.26434/chemrxiv.15012737/v1)
 [![Lean 4](https://img.shields.io/badge/Lean_4-v4.16.0_(0_sorry)-059669.svg)](lean/)
 [![Theorems](https://img.shields.io/badge/Mechanized_Theorems-51%2F51_Standard_Axioms-2563EB.svg)](results/lean_verification_report.json)
 [![Certificates](https://img.shields.io/badge/Lean_Verified_TSVs-95%2C348%2F95%2C348-7C3AED.svg)](results/)
@@ -48,7 +49,7 @@ Across **1,312,869 stability evaluations** spanning four public materials databa
 
 ```powershell
 # 1. Verify all 4 datasets (SHA-256), Lean 4 build & 51 axioms,
-#    95,348 TSV certificates, 540 raw-DB binding checks, 15 pytest suites, and 49-file manifest:
+#    95,348 TSV certificates, 540 raw-DB binding checks, 15 pytest suites, and 53-file manifest:
 .venv\Scripts\python.exe reproduce_all.py --verify-only
 
 # 2. Run unit, fuzzer, differential Lean-Python parity, and paper-consistency tests:
@@ -97,9 +98,27 @@ certmat/
 ---
 
 ## Documentation & Issue Report
+- **ChemRxiv Preprint (DOI):** [10.26434/chemrxiv.15012737/v1](https://doi.org/10.26434/chemrxiv.15012737/v1)
 - **Full Paper (Markdown & LaTeX):** [paper/certmat_paper.md](paper/certmat_paper.md) | [paper/certmat_paper.tex](paper/certmat_paper.tex) | [paper/references.bib](paper/references.bib)
 - **Korean Summary Report (한국어 요약):** [paper/certmat_summary_ko.md](paper/certmat_summary_ko.md)
-- **NIST JARVIS Upstream Bug Report Draft:** [paper/jarvis_issue_draft.md](paper/jarvis_issue_draft.md)
+- **NIST JARVIS Upstream Bug Report:** [usnistgov/jarvis#343](https://github.com/usnistgov/jarvis/issues/343) ([local draft](paper/jarvis_issue_draft.md))
+
+## Citation
+
+If you use **CertMat** in your research, please cite the ChemRxiv preprint:
+
+```bibtex
+@article{choi2026certmat,
+  title     = {CertMat: Formally Certified Robust Phase and Elastic Stability Verification Across One Million Inorganic Crystals},
+  author    = {Choi, Hyungyu},
+  journal   = {ChemRxiv},
+  year      = {2026},
+  month     = nov,
+  doi       = {10.26434/chemrxiv.15012737/v1},
+  url       = {https://doi.org/10.26434/chemrxiv.15012737/v1},
+  note      = {Preprint}
+}
+```
 
 ## License
 Released under the [MIT License](LICENSE).

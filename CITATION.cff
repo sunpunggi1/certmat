@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+title: "CertMat: Formally Certified Robust Phase and Elastic Stability Verification Across One Million Inorganic Crystals"
+message: "If you use CertMat or cite its formal stability verification results, please cite the ChemRxiv preprint below."
+type: software
+authors:
+  - family-names: Choi
+    given-names: Hyungyu
+    affiliation: "Independent Researcher"
+repository-code: "https://github.com/sunpunggi1/certmat"
+url: "https://doi.org/10.26434/chemrxiv.15012737/v1"
+license: MIT
+version: "1.0.0"
+date-released: "2026-11-24"
+preferred-citation:
+  type: article
+  title: "CertMat: Formally Certified Robust Phase and Elastic Stability Verification Across One Million Inorganic Crystals"
+  authors:
+    - family-names: Choi
+      given-names: Hyungyu
+      affiliation: "Independent Researcher"
+  year: 2026
+  month: 11
+  journal: "ChemRxiv"
+  doi: "10.26434/chemrxiv.15012737/v1"
+  url: "https://chemrxiv.org/doi/full/10.26434/chemrxiv.15012737/v1"
