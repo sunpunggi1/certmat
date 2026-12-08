@@ -494,8 +494,10 @@ def audit_single_phase(
                     "meta": meta_info,
                 }
             else:
+                if not verify_dual_stable(C_mat, cx, E_vec, ex, nom.mu, Fraction(0)):
+                    raise RuntimeError("정리 3d-3 불변식 위반: 명목 안정 Fragile 명목 쌍대 증명 실패")
                 if not verify_primal_unstable(C_mat, cx, L_box, Ux, rad.lam_adv):
-                    raise RuntimeError("정리 3d-1 불변식 위반: 명목 안정 Fragile 불안정화 반례 실패")
+                    raise RuntimeError("정리 3d-3 불변식 위반: 명목 안정 Fragile 불안정화 반례 실패")
                 cert_payload = {
                     "kind": "INTERVAL_FRAGILE_DESTAB",
                     "m": m,
@@ -507,13 +509,16 @@ def audit_single_phase(
                     "c": C_mat,
                     "en": E_vec,
                     "w": W_vec,
+                    "mu_nom": nom.mu,
                     "lam": rad.lam_adv,
                     "meta": meta_info,
                 }
         else:
             # 명목 불안정이지만 Fragile (1x 박스 내부에서 안정화 가능한 극점 존재)
+            if not verify_primal_unstable(C_mat, cx, E_vec, ex, nom.lam):
+                raise RuntimeError("정리 3d-4 불변식 위반: 명목 불안정 Fragile 명목 원시 반례 실패")
             if not verify_dual_stable(C_mat, cx, U_box, Lx, rad.mu_star, Fraction(0)):
-                raise RuntimeError("정리 3d-2 불변식 위반: 명목 불안정 Fragile 안정화 쌍대 증명 실패")
+                raise RuntimeError("정리 3d-4 불변식 위반: 명목 불안정 Fragile 안정화 쌍대 증명 실패")
             cert_payload = {
                 "kind": "INTERVAL_FRAGILE_STAB",
                 "m": m,
@@ -525,6 +530,7 @@ def audit_single_phase(
                 "c": C_mat,
                 "en": E_vec,
                 "w": W_vec,
+                "lam_nom": nom.lam,
                 "mu": rad.mu_star,
                 "meta": meta_info,
             }

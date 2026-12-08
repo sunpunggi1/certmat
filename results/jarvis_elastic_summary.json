@@ -114,7 +114,9 @@
         "rhombohedral_111": 5,
         "c_axis_x": 2
       }
-    }
+    },
+    "pure_crystal_sym_gt_1gpa": 2797,
+    "asym_only_gt_1gpa": 8
   },
   "by_crystal_system": {
     "cubic": {
@@ -1172,5 +1174,6 @@
         "all_passed": true
       }
     }
-  }
+  },
+  "n_absent_or_empty_tensor_entries": 59400
 }

@@ -225,17 +225,33 @@ theorem critical_radius_unique {m E : Nat} {c : Fin m → Fin E → Q} {cx : Fin
     exact le_trans (le_of_eqv (eqv_symm la)) (le_trans hm (le_of_eqv lb))
   exact eqv_of_le_of_le (cancel_pos hden2 h12_mul) (cancel_pos hden1 h21_mul)
 
-/-- 보조: a - d ≤ a + d (d ≥ 0) -/
-private theorem sub_le_add_of_nonneg (a d : Q) (hd : (0 : Q) ≤q d) : a - d ≤q a + d := by
-  have h1 : a - d ≤q a := by
-    have h := add_le_add (le_refl a) (show (-d) ≤q (0 : Q) by
-      unfold le; rw [zero_le_iff] at hd; change (-d.num) * (1 : Int) ≤ (0 : Int) * d.denI; omega)
-    exact le_trans h (le_of_eqv (add_zero a))
-  have h2 : a ≤q a + d :=
-    le_trans (le_of_eqv (eqv_symm (add_zero a))) (add_le_add (le_refl a) hd)
-  exact le_trans h1 h2
+/-- 보조: a - d ≤ a (d ≥ 0) -/
+private theorem sub_le_self_of_nonneg (a d : Q) (hd : (0 : Q) ≤q d) : a - d ≤q a := by
+  have h := add_le_add (le_refl a) (show (-d) ≤q (0 : Q) by
+    unfold le; rw [zero_le_iff] at hd; change (-d.num) * (1 : Int) ≤ (0 : Int) * d.denI; omega)
+  exact le_trans h (le_of_eqv (add_zero a))
 
-/-- 정리 3d-1 (구간 내부 불안정화 취약점 존재 증인 — 명목 안정 Fragile 증명):
+/-- 보조: a ≤ a + d (d ≥ 0) -/
+private theorem self_le_add_of_nonneg (a d : Q) (hd : (0 : Q) ≤q d) : a ≤q a + d :=
+  le_trans (le_of_eqv (eqv_symm (add_zero a))) (add_le_add (le_refl a) hd)
+
+/-- 보조: a - d ≤ a + d (d ≥ 0) -/
+private theorem sub_le_add_of_nonneg (a d : Q) (hd : (0 : Q) ≤q d) : a - d ≤q a + d :=
+  le_trans (sub_le_self_of_nonneg a d hd) (self_le_add_of_nonneg a d hd)
+
+/-- 보조: 명목 에너지 (en, ex) 는 비음 반경·가중치 불확실성 구간 내부에 항상 포함된다. -/
+private theorem nominal_in_energy_box {m : Nat} {en : Fin m → Q} {ex : Q}
+    {w : Fin m → Q} {wx eps : Q}
+    (heps : (0 : Q) ≤q eps) (hwx : (0 : Q) ≤q wx) (hw : ∀ i, (0 : Q) ≤q w i) :
+    InEnergyBox (fun i => en i - eps * w i) (fun i => en i + eps * w i)
+                (ex - eps * wx) (ex + eps * wx) en ex := {
+  comp_lower := fun i => sub_le_self_of_nonneg (en i) (eps * w i) (mul_nonneg heps (hw i))
+  comp_upper := fun i => self_le_add_of_nonneg (en i) (eps * w i) (mul_nonneg heps (hw i))
+  cand_lower := sub_le_self_of_nonneg ex (eps * wx) (mul_nonneg heps hwx)
+  cand_upper := self_le_add_of_nonneg ex (eps * wx) (mul_nonneg heps hwx)
+}
+
+/-- 정리 3d-1 (구간 내부 불안정화 취약점 존재 증인 — 극점 단면 보조정리):
     eps ≥ 0, wx ≥ 0, ∀i w_i ≥ 0 이고 최악 극점 (ex + eps·wx, en - eps·w) 에서 원시 불안정 증명서 λ 가
     성립하면, 불확실성 구간 내부에 실제로 후보상 x 가 엄격 불안정해지는 실제 에너지 조합이 존재한다. -/
 theorem interval_fragile_destab_witness {m E : Nat} {c : Fin m → Fin E → Q} {cx : Fin E → Q}
@@ -255,7 +271,7 @@ theorem interval_fragile_destab_witness {m E : Nat} {c : Fin m → Fin E → Q} 
     cand_upper := le_refl _
   }
 
-/-- 정리 3d-2 (구간 내부 안정화 취약점 존재 증인 — 명목 불안정 Fragile 증명):
+/-- 정리 3d-2 (구간 내부 안정화 취약점 존재 증인 — 극점 단면 보조정리):
     eps ≥ 0, wx ≥ 0, ∀i w_i ≥ 0 이고 유리 극점 (ex - eps·wx, en + eps·w) 에서 쌍대 안정 증명서 μ 가
     성립하면, 불확실성 구간 내부에 실제로 후보상 x 가 열역학적으로 안정해지는 실제 에너지 조합이 존재한다. -/
 theorem interval_fragile_stab_witness {m E : Nat} {c : Fin m → Fin E → Q} {cx : Fin E → Q}
@@ -273,5 +289,47 @@ theorem interval_fragile_stab_witness {m E : Nat} {c : Fin m → Fin E → Q} {c
     cand_lower := le_refl _
     cand_upper := sub_le_add_of_nonneg ex (eps * wx) (mul_nonneg heps hwx)
   }
+
+/-- 정리 3d-3 (양면 안정→불안정 전복 증명 — 명목 안정 쌍대 증인 μ_nom + 극점 불안정 원시 증인 λ):
+    동일 불확실성 구간 내부에 후보상 x 가 안정한 실현(명목점)과 엄격 불안정한 실현(최악 극점)이
+    모두 존재함을 기계적으로 증명한다. 폭 0 구간에서는 두 조건이 모순되므로 통과가 원천 불가능하다. -/
+theorem interval_fragile_destab_flip_witness {m E : Nat} {c : Fin m → Fin E → Q} {cx : Fin E → Q}
+    {en : Fin m → Q} {ex : Q} {w : Fin m → Q} {wx eps : Q}
+    {mu_nom : Fin E → Q} {lam : Fin m → Q}
+    (heps : (0 : Q) ≤q eps) (hwx : (0 : Q) ≤q wx) (hw : ∀ i, (0 : Q) ≤q w i)
+    (hnom : DualStableCert c cx en ex 0 mu_nom)
+    (hprimal : PrimalUnstableCert c cx (fun i => en i - eps * w i) (ex + eps * wx) lam) :
+    (∃ enS exS,
+      InEnergyBox (fun i => en i - eps * w i) (fun i => en i + eps * w i)
+                  (ex - eps * wx) (ex + eps * wx) enS exS ∧
+      ∀ lam', ValidDecomp c cx lam' → exS ≤q sumFin (fun i => lam' i * enS i)) ∧
+    (∃ enU exU,
+      InEnergyBox (fun i => en i - eps * w i) (fun i => en i + eps * w i)
+                  (ex - eps * wx) (ex + eps * wx) enU exU ∧
+      ValidDecomp c cx lam ∧
+      sumFin (fun i => lam i * enU i) <q exU) :=
+  ⟨⟨en, ex, nominal_in_energy_box heps hwx hw, farkas_dual_on_hull hnom⟩,
+   interval_fragile_destab_witness heps hwx hw hprimal⟩
+
+/-- 정리 3d-4 (양면 불안정→안정 전복 증명 — 명목 불안정 원시 증인 λ_nom + 극점 안정 쌍대 증인 μ):
+    동일 불확실성 구간 내부에 후보상 x 가 엄격 불안정한 실현(명목점)과 안정한 실현(유리 극점)이
+    모두 존재함을 기계적으로 증명한다. 폭 0 구간에서는 두 조건이 모순되므로 통과가 원천 불가능하다. -/
+theorem interval_fragile_stab_flip_witness {m E : Nat} {c : Fin m → Fin E → Q} {cx : Fin E → Q}
+    {en : Fin m → Q} {ex : Q} {w : Fin m → Q} {wx eps : Q}
+    {lam_nom : Fin m → Q} {mu : Fin E → Q}
+    (heps : (0 : Q) ≤q eps) (hwx : (0 : Q) ≤q wx) (hw : ∀ i, (0 : Q) ≤q w i)
+    (hnom : PrimalUnstableCert c cx en ex lam_nom)
+    (hdual : DualStableCert c cx (fun i => en i + eps * w i) (ex - eps * wx) 0 mu) :
+    (∃ enU exU,
+      InEnergyBox (fun i => en i - eps * w i) (fun i => en i + eps * w i)
+                  (ex - eps * wx) (ex + eps * wx) enU exU ∧
+      ValidDecomp c cx lam_nom ∧
+      sumFin (fun i => lam_nom i * enU i) <q exU) ∧
+    (∃ enS exS,
+      InEnergyBox (fun i => en i - eps * w i) (fun i => en i + eps * w i)
+                  (ex - eps * wx) (ex + eps * wx) enS exS ∧
+      ∀ lam', ValidDecomp c cx lam' → exS ≤q sumFin (fun i => lam' i * enS i)) :=
+  ⟨⟨en, ex, nominal_in_energy_box heps hwx hw, hnom.valid, hnom.lower_energy⟩,
+   interval_fragile_stab_witness heps hwx hw hdual⟩
 
 end CertMat

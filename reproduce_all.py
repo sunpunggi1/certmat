@@ -76,8 +76,11 @@ REQUIRED_TSV_FILES: tuple[str, ...] = (
     "certs_gnome_pbe_sample.tsv",
 )
 REQUIRED_PAPER_FILES: tuple[str, ...] = (
+    "certmat_paper.tex",
+    "references.bib",
     "certmat_paper.md",
     "certmat_summary_ko.md",
+    "jarvis_issue_draft.md",
 )
 
 
@@ -314,10 +317,17 @@ def _verify_phase_cert_full_binding(
 
     if kind == "INTERVAL_STABLE":
         off_cx = 7
-    elif kind in ("INTERVAL_UNSTABLE", "INTERVAL_FRAGILE_DESTAB", "INTERVAL_FRAGILE_STAB"):
+        expected_len = 7 + E + m * E + m + m + E
+    elif kind == "INTERVAL_UNSTABLE":
         off_cx = 6
+        expected_len = 6 + E + m * E + m + m + m
+    elif kind in ("INTERVAL_FRAGILE_DESTAB", "INTERVAL_FRAGILE_STAB"):
+        off_cx = 6
+        expected_len = 6 + E + m * E + m + m + E + m
     else:
         return f"{tag}:{mid}:unexpected_kind_{kind}"
+    if len(parts) != expected_len:
+        return f"{tag}:{mid}:token_len_mismatch_{len(parts)}_vs_{expected_len}"
 
     ex_tsv = _parse_strict_q(parts[3])
     wx_tsv = _parse_strict_q(parts[4])
@@ -564,16 +574,19 @@ def write_lean_verification_report(
         "dataset_binding_spot_audit": bind_chk,
     }
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    with open(LEAN_REPORT_PATH, "w", encoding="utf-8") as f:
+    with open(LEAN_REPORT_PATH, "w", encoding="utf-8", newline="\n") as f:
         json.dump(report, f, indent=2, ensure_ascii=False)
+        f.write("\n")
     return report
 
 
 def _expected_manifest_targets() -> List[Path]:
-    """SHA-256 매니페스트에 잠글 전체 필수 산출물·소스·빌드 바이너리 목록을 결정론적으로 반환한다.
+    """SHA-256 매니페스트에 잠글 Git 추적 필수 산출물·소스·논문·그림 목록을 결정론적으로 반환한다.
 
-    필수 요약 JSON·증명서 TSV·논문·Lean 툴체인/바이너리를 명시적으로 포함하므로,
-    디스크와 매니페스트 양쪽에서 파일을 동시에 삭제해도 누락이 즉시 탐지된다(fail-closed).
+    OS 종속 로컬 빌드 산출물(`lean/.lake/build/.../*.olean`, `certmat-check(.exe)`)은
+    `lean_verification_report.json` 및 `[3/6]` 빌드 최신성 단계에서 동적 검증하고,
+    공개 GitHub 릴리스에서 어느 플랫폼이든 `reproduce_all.py --verify-only`가 100% 통과하도록
+    매니페스트에는 Git 추적 핵심 산출물과 논문·그림 파일만 잠근다(dotfile 및 .gitignore 대상 제외).
     """
     seen: set[Path] = set()
     targets: List[Path] = []
@@ -592,20 +605,9 @@ def _expected_manifest_targets() -> List[Path]:
     for p in sorted(RESULTS_DIR.glob("certs_*.tsv")):
         _add(p)
     for p in sorted(LEAN_DIR.rglob("*.lean")):
-        _add(p)
+        if ".lake" not in p.parts:
+            _add(p)
     _add(LEAN_DIR / "lean-toolchain")
-    for p in sorted((LEAN_DIR / ".lake" / "build" / "lib").rglob("*.olean")):
-        _add(p)
-    bin_found = False
-    for bin_cand in (
-        LEAN_DIR / ".lake" / "build" / "bin" / "certmat-check.exe",
-        LEAN_DIR / ".lake" / "build" / "bin" / "certmat-check",
-    ):
-        if bin_cand.exists():
-            _add(bin_cand)
-            bin_found = True
-    if not bin_found:
-        _add(LEAN_DIR / ".lake" / "build" / "bin" / ("certmat-check.exe" if sys.platform == "win32" else "certmat-check"))
     for p in sorted((ROOT_DIR / "certmat").glob("*.py")):
         _add(p)
     for p in sorted((ROOT_DIR / "scripts").glob("*.py")):
@@ -617,7 +619,13 @@ def _expected_manifest_targets() -> List[Path]:
         _add(PAPER_DIR / fname)
     if PAPER_DIR.exists():
         for p in sorted(PAPER_DIR.glob("*.md")):
-            _add(p)
+            if not p.name.startswith("."):
+                _add(p)
+        fig_dir = PAPER_DIR / "figures"
+        if fig_dir.exists():
+            for ext in ("*.png", "*.pdf"):
+                for p in sorted(fig_dir.glob(ext)):
+                    _add(p)
     return targets
 
 
@@ -639,8 +647,9 @@ def build_artifact_manifest() -> Dict[str, Any]:
         "files": files_map,
     }
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    with open(MANIFEST_PATH, "w", encoding="utf-8") as f:
+    with open(MANIFEST_PATH, "w", encoding="utf-8", newline="\n") as f:
         json.dump(manifest, f, indent=2, ensure_ascii=False)
+        f.write("\n")
     return manifest
 
 

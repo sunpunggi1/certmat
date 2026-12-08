@@ -9,8 +9,8 @@
   2)  PRIMAL_UNSTABLE         <m> <E> <ex> <cx...> <c_flat...> <en...> <lam...>
   3)  INTERVAL_STABLE         <m> <E> <ex> <wx> <eps> <delta> <cx...> <c_flat...> <en...> <w...> <mu...>
   4)  INTERVAL_UNSTABLE       <m> <E> <ex> <wx> <eps> <cx...> <c_flat...> <en...> <w...> <lam...>
-  5)  INTERVAL_FRAGILE_DESTAB <m> <E> <ex> <wx> <eps> <cx...> <c_flat...> <en...> <w...> <lam...>
-  6)  INTERVAL_FRAGILE_STAB   <m> <E> <ex> <wx> <eps> <cx...> <c_flat...> <en...> <w...> <mu...>
+  5)  INTERVAL_FRAGILE_DESTAB <m> <E> <ex> <wx> <eps> <cx...> <c_flat...> <en...> <w...> <mu_nom...> <lam...>
+  6)  INTERVAL_FRAGILE_STAB   <m> <E> <ex> <wx> <eps> <cx...> <c_flat...> <en...> <w...> <lam_nom...> <mu...>
   7)  BORN_LDLT               <n> <C_flat...> <L_flat...> <d...>
   8)  BORN_NON_PD             <n> <C_flat...> <v...>
   9)  WEYL_ROBUST             <n> <lam0> <delta> <C_flat...> <L_flat...> <d...>
@@ -212,7 +212,7 @@ def verifyLine (line : String) : Except String Bool := do
     let some m := parseStrictNat parts[1]! | throw "invalid m"
     let some E := parseStrictNat parts[2]! | throw "invalid E"
     if m == 0 || E == 0 then throw "vacuous INTERVAL_FRAGILE_DESTAB dimensions (m=0 or E=0)"
-    let expected := 6 + E + m * E + m + m + m
+    let expected := 6 + E + m * E + m + m + E + m
     if parts.size != expected then throw s!"INTERVAL_FRAGILE_DESTAB token count mismatch: got {parts.size}, expected {expected}"
     let some ex := parseQ parts[3]! | throw "invalid ex"
     let some wx := parseQ parts[4]! | throw "invalid wx"
@@ -226,16 +226,21 @@ def verifyLine (line : String) : Except String Bool := do
     off := off + m
     let some wArr := parseQArray parts off m | throw "invalid w"
     off := off + m
+    let some muNomArr := parseQArray parts off E | throw "invalid mu_nom"
+    off := off + E
     let some lamArr := parseQArray parts off m | throw "invalid lam"
     if h1 : cxArr.size = E then
       if h2 : cArr.size = m * E then
         if h3 : enArr.size = m then
           if h4 : wArr.size = m then
-            if h5 : lamArr.size = m then
-              return checkIntervalFragileDestabFromNominal
-                (matOfArray cArr h2) (vecOfArray cxArr h1)
-                (vecOfArray enArr h3) ex (vecOfArray wArr h4) wx eps (vecOfArray lamArr h5)
-            else throw "size mismatch lam"
+            if h5 : muNomArr.size = E then
+              if h6 : lamArr.size = m then
+                return checkIntervalFragileDestabFromNominal
+                  (matOfArray cArr h2) (vecOfArray cxArr h1)
+                  (vecOfArray enArr h3) ex (vecOfArray wArr h4) wx eps
+                  (vecOfArray muNomArr h5) (vecOfArray lamArr h6)
+              else throw "size mismatch lam"
+            else throw "size mismatch mu_nom"
           else throw "size mismatch w"
         else throw "size mismatch en"
       else throw "size mismatch c"
@@ -245,7 +250,7 @@ def verifyLine (line : String) : Except String Bool := do
     let some m := parseStrictNat parts[1]! | throw "invalid m"
     let some E := parseStrictNat parts[2]! | throw "invalid E"
     if m == 0 || E == 0 then throw "vacuous INTERVAL_FRAGILE_STAB dimensions (m=0 or E=0)"
-    let expected := 6 + E + m * E + m + m + E
+    let expected := 6 + E + m * E + m + m + m + E
     if parts.size != expected then throw s!"INTERVAL_FRAGILE_STAB token count mismatch: got {parts.size}, expected {expected}"
     let some ex := parseQ parts[3]! | throw "invalid ex"
     let some wx := parseQ parts[4]! | throw "invalid wx"
@@ -259,16 +264,21 @@ def verifyLine (line : String) : Except String Bool := do
     off := off + m
     let some wArr := parseQArray parts off m | throw "invalid w"
     off := off + m
+    let some lamNomArr := parseQArray parts off m | throw "invalid lam_nom"
+    off := off + m
     let some muArr := parseQArray parts off E | throw "invalid mu"
     if h1 : cxArr.size = E then
       if h2 : cArr.size = m * E then
         if h3 : enArr.size = m then
           if h4 : wArr.size = m then
-            if h5 : muArr.size = E then
-              return checkIntervalFragileStabFromNominal
-                (matOfArray cArr h2) (vecOfArray cxArr h1)
-                (vecOfArray enArr h3) ex (vecOfArray wArr h4) wx eps (vecOfArray muArr h5)
-            else throw "size mismatch mu"
+            if h5 : lamNomArr.size = m then
+              if h6 : muArr.size = E then
+                return checkIntervalFragileStabFromNominal
+                  (matOfArray cArr h2) (vecOfArray cxArr h1)
+                  (vecOfArray enArr h3) ex (vecOfArray wArr h4) wx eps
+                  (vecOfArray lamNomArr h5) (vecOfArray muArr h6)
+              else throw "size mismatch mu"
+            else throw "size mismatch lam_nom"
           else throw "size mismatch w"
         else throw "size mismatch en"
       else throw "size mismatch c"

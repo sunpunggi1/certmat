@@ -29,7 +29,7 @@ LEAN_DIR = ROOT_DIR / "lean"
 _STRICT_INT_RE = re.compile(r"^-?[0-9]+$")
 _STRICT_NAT_RE = re.compile(r"^[0-9]+$")
 
-# 기계적으로 공리 의존성을 검증할 CertMat 전체 핵심 정리 목록 (51개)
+# 기계적으로 공리 의존성을 검증할 CertMat 전체 핵심 정리 목록 (53개)
 CORE_LEAN_THEOREMS: List[str] = [
     "CertMat.Q.weighted_cauchy_schwarz",
     "CertMat.farkas_dual_stable_sound",
@@ -50,6 +50,8 @@ CORE_LEAN_THEOREMS: List[str] = [
     "CertMat.critical_radius_unique",
     "CertMat.interval_fragile_destab_witness",
     "CertMat.interval_fragile_stab_witness",
+    "CertMat.interval_fragile_destab_flip_witness",
+    "CertMat.interval_fragile_stab_flip_witness",
     "CertMat.born_pd_of_ldlt",
     "CertMat.not_born_pd_of_witness",
     "CertMat.eigenvalue_lower_bound_of_shifted_ldlt",
@@ -131,17 +133,31 @@ def format_certificate_tsv_line(cert: Dict[str, Any]) -> str:
         tokens += [f(x) for x in cert["w"]]
         tokens += [f(x) for x in cert["mu"]]
         return "\t".join(tokens)
-    if kind in ("INTERVAL_UNSTABLE", "INTERVAL_FRAGILE_DESTAB"):
+    if kind == "INTERVAL_UNSTABLE":
         m = int(cert["m"])
         E = int(cert["E"])
         tokens = [
-            kind, str(m), str(E),
+            "INTERVAL_UNSTABLE", str(m), str(E),
             f(cert["ex"]), f(cert["wx"]), f(cert["eps"]),
         ]
         tokens += [f(x) for x in cert["cx"]]
         tokens += [f(x) for row in cert["c"] for x in row]
         tokens += [f(x) for x in cert["en"]]
         tokens += [f(x) for x in cert["w"]]
+        tokens += [f(x) for x in cert["lam"]]
+        return "\t".join(tokens)
+    if kind == "INTERVAL_FRAGILE_DESTAB":
+        m = int(cert["m"])
+        E = int(cert["E"])
+        tokens = [
+            "INTERVAL_FRAGILE_DESTAB", str(m), str(E),
+            f(cert["ex"]), f(cert["wx"]), f(cert["eps"]),
+        ]
+        tokens += [f(x) for x in cert["cx"]]
+        tokens += [f(x) for row in cert["c"] for x in row]
+        tokens += [f(x) for x in cert["en"]]
+        tokens += [f(x) for x in cert["w"]]
+        tokens += [f(x) for x in cert["mu_nom"]]
         tokens += [f(x) for x in cert["lam"]]
         return "\t".join(tokens)
     if kind == "INTERVAL_FRAGILE_STAB":
@@ -155,6 +171,7 @@ def format_certificate_tsv_line(cert: Dict[str, Any]) -> str:
         tokens += [f(x) for row in cert["c"] for x in row]
         tokens += [f(x) for x in cert["en"]]
         tokens += [f(x) for x in cert["w"]]
+        tokens += [f(x) for x in cert["lam_nom"]]
         tokens += [f(x) for x in cert["mu"]]
         return "\t".join(tokens)
     if kind == "BORN_LDLT":
@@ -403,7 +420,7 @@ def verify_tsv_independent(tsv_path: Path) -> Dict[str, Any]:
                         ok = _indep_check_normalized_comps(c_mat, cx) and _indep_check_dual_stable(
                             c_mat, cx, L_box, Ux, delta, mu
                         )
-                elif kind in ("INTERVAL_UNSTABLE", "INTERVAL_FRAGILE_DESTAB"):
+                elif kind == "INTERVAL_UNSTABLE":
                     m, E = _parse_strict_nat(parts[1]), _parse_strict_nat(parts[2])
                     if m == 0 or E == 0:
                         raise ValueError("vacuous dimensions")
@@ -421,20 +438,16 @@ def verify_tsv_independent(tsv_path: Path) -> Dict[str, Any]:
                     w = [_parse_strict_q(x) for x in parts[off : off + m]]; off += m
                     lam = [_parse_strict_q(x) for x in parts[off : off + m]]
                     if eps >= 0 and wx >= 0 and all(wi >= 0 for wi in w):
-                        if kind == "INTERVAL_UNSTABLE":
-                            box_e = [en[i] + eps * w[i] for i in range(m)]
-                            box_x = ex - eps * wx
-                        else:
-                            box_e = [en[i] - eps * w[i] for i in range(m)]
-                            box_x = ex + eps * wx
+                        box_e = [en[i] + eps * w[i] for i in range(m)]
+                        box_x = ex - eps * wx
                         ok = _indep_check_normalized_comps(c_mat, cx) and _indep_check_primal_unstable(
                             c_mat, cx, box_e, box_x, lam
                         )
-                elif kind == "INTERVAL_FRAGILE_STAB":
+                elif kind == "INTERVAL_FRAGILE_DESTAB":
                     m, E = _parse_strict_nat(parts[1]), _parse_strict_nat(parts[2])
                     if m == 0 or E == 0:
                         raise ValueError("vacuous dimensions")
-                    expected = 6 + E + m * E + m + m + E
+                    expected = 6 + E + m * E + m + m + E + m
                     if len(parts) != expected:
                         raise ValueError("token count mismatch")
                     ex = _parse_strict_q(parts[3])
@@ -446,12 +459,41 @@ def verify_tsv_independent(tsv_path: Path) -> Dict[str, Any]:
                     c_mat = [c_flat[i * E : (i + 1) * E] for i in range(m)]
                     en = [_parse_strict_q(x) for x in parts[off : off + m]]; off += m
                     w = [_parse_strict_q(x) for x in parts[off : off + m]]; off += m
+                    mu_nom = [_parse_strict_q(x) for x in parts[off : off + E]]; off += E
+                    lam = [_parse_strict_q(x) for x in parts[off : off + m]]
+                    if eps >= 0 and wx >= 0 and all(wi >= 0 for wi in w):
+                        box_e = [en[i] - eps * w[i] for i in range(m)]
+                        box_x = ex + eps * wx
+                        ok = (
+                            _indep_check_normalized_comps(c_mat, cx)
+                            and _indep_check_dual_stable(c_mat, cx, en, ex, Fraction(0), mu_nom)
+                            and _indep_check_primal_unstable(c_mat, cx, box_e, box_x, lam)
+                        )
+                elif kind == "INTERVAL_FRAGILE_STAB":
+                    m, E = _parse_strict_nat(parts[1]), _parse_strict_nat(parts[2])
+                    if m == 0 or E == 0:
+                        raise ValueError("vacuous dimensions")
+                    expected = 6 + E + m * E + m + m + m + E
+                    if len(parts) != expected:
+                        raise ValueError("token count mismatch")
+                    ex = _parse_strict_q(parts[3])
+                    wx = _parse_strict_q(parts[4])
+                    eps = _parse_strict_q(parts[5])
+                    off = 6
+                    cx = [_parse_strict_q(x) for x in parts[off : off + E]]; off += E
+                    c_flat = [_parse_strict_q(x) for x in parts[off : off + m * E]]; off += m * E
+                    c_mat = [c_flat[i * E : (i + 1) * E] for i in range(m)]
+                    en = [_parse_strict_q(x) for x in parts[off : off + m]]; off += m
+                    w = [_parse_strict_q(x) for x in parts[off : off + m]]; off += m
+                    lam_nom = [_parse_strict_q(x) for x in parts[off : off + m]]; off += m
                     mu = [_parse_strict_q(x) for x in parts[off : off + E]]
                     if eps >= 0 and wx >= 0 and all(wi >= 0 for wi in w):
                         U_box = [en[i] + eps * w[i] for i in range(m)]
                         Lx = ex - eps * wx
-                        ok = _indep_check_normalized_comps(c_mat, cx) and _indep_check_dual_stable(
-                            c_mat, cx, U_box, Lx, Fraction(0), mu
+                        ok = (
+                            _indep_check_normalized_comps(c_mat, cx)
+                            and _indep_check_primal_unstable(c_mat, cx, en, ex, lam_nom)
+                            and _indep_check_dual_stable(c_mat, cx, U_box, Lx, Fraction(0), mu)
                         )
                 elif kind == "BORN_LDLT":
                     n = _parse_strict_nat(parts[1])

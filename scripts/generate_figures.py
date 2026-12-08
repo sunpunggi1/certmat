@@ -94,7 +94,7 @@ def generate_fig1_gnome_theorem2_and_crossval() -> None:
     bars = ax1.bar(x, maes, width=0.56, color="#4C78A8", alpha=0.88, label="Residual η MAE (meV/atom)", zorder=2)
     ax1.set_xticks(x)
     ax1.set_xticklabels(names, fontsize=8.5)
-    ax1.set_ylabel("Irreducible Residual η MAE (meV/atom)", color="#2B4C7E")
+    ax1.set_ylabel("Orthogonalized Residual η MAE (meV/atom)", color="#2B4C7E")
     ax1.set_ylim(0, 114)
     ax1.grid(axis="y", linestyle="--", alpha=0.35, zorder=0)
     ax1.set_title("(a) Theorem 2 Residual Heterogeneity vs. Real r2SCAN Flips", pad=10)
@@ -301,7 +301,7 @@ def generate_fig2_jarvis_ehull_forensic() -> None:
 
     ax1.set_xlim(-0.2, 7.2)
     ax1.set_ylim(-0.2, 7.2)
-    ax1.set_xlabel("Predicted Double-Divided Defect: $(E_{\\mathrm{optB88}} / N_{\\mathrm{fu}}) - E_{\\mathrm{elem\\_hull}}$ (eV/atom)")
+    ax1.set_xlabel("Double-Division Model Prediction: $(E_{\\mathrm{optB88}} / N_{\\mathrm{fu}}) - E_{\\mathrm{elem\\_hull}}$ (eV/atom)")
     ax1.set_ylabel("Published Figshare ehull (eV/atom)")
     ax1.set_title("(a) JARVIS-DFT 3D Published ehull vs. Double-Division Model (n=92,955)", pad=10)
     ax1.grid(linestyle="--", alpha=0.3, zorder=0)
@@ -315,7 +315,7 @@ def generate_fig2_jarvis_ehull_forensic() -> None:
     models = [
         "Double-Division\nHypothesis\n(E/N_fu - E_elem)",
         "Neg. Control 1\n(No 1/N_fu\nDivision)",
-        "Neg. Control 2\n(Permuted\nElem. Refs)",
+        "Neg. Control 2\n(Random-Sampled\nElem. Refs)",
     ]
     lt01 = [h_div["match_lt_0_01ev_pct"], h_nodiv["match_lt_0_01ev_pct"], h_rand["match_lt_0_01ev_pct"]]
     lt05 = [h_div["match_lt_0_05ev_pct"], h_nodiv["match_lt_0_05ev_pct"], h_rand["match_lt_0_05ev_pct"]]
@@ -483,11 +483,36 @@ def generate_fig4_wbm_collapse_and_phase_switching() -> None:
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.4, 5.0), gridspec_kw={"width_ratios": [0.95, 1.15]})
 
-    # 패널 (a): WBM 정적 MP2020 안정상(42,688 / 고유 프로토타입 32,805) 내부 붕괴 분해
-    groups = ["All MP2020-Stable\n(N = 42,688)", "Unique-Prototype\nSubset (N = 32,805)"]
-    poly = np.array([sub["unstable_by_same_composition_polymorph"], sub["unique_prototype_unstable_same_polymorph"]])
-    cross = np.array([sub["unstable_by_cross_composition_decomp"], sub["unique_prototype_unstable_cross_composition"]])
-    tot_n = np.array([sub["n_mp2020_ehull_le_0"], sub["unique_prototype_mp2020_stable_count"]])
+    # 패널 (a): WBM 4-조건 경쟁 풀별 내부 붕괴 분해
+    four = sub["four_regime_competitor_pool_decomposition"]
+    r_full_aug = four["full_wbm_plus_elem_refs"]
+    r_full_pure = four["pure_wbm_competitors_only"]
+    r_proto_reb = four["proto_rebuilt_hull_plus_elem_refs"]
+
+    groups = [
+        "Full WBM +\nElem. Refs\n(N = 42,688)",
+        "Pure WBM\nCompetitors\n(N = 42,688)",
+        "Proto Subset\non Full Hull\n(N = 32,805)",
+        "Rebuilt Proto\nHull + Refs\n(N = 32,805)",
+    ]
+    poly = np.array([
+        r_full_aug["optimal_decomp_single_same_polymorph"],
+        r_full_pure["optimal_decomp_single_same_polymorph"],
+        sub["unique_prototype_unstable_same_polymorph"],
+        r_proto_reb["optimal_decomp_single_same_polymorph"],
+    ])
+    cross = np.array([
+        r_full_aug["optimal_decomp_cross_composition"],
+        r_full_pure["optimal_decomp_cross_composition"],
+        sub["unique_prototype_unstable_cross_composition"],
+        r_proto_reb["optimal_decomp_cross_composition"],
+    ])
+    tot_n = np.array([
+        r_full_aug["n_candidates"],
+        r_full_pure["n_candidates"],
+        sub["unique_prototype_mp2020_stable_count"],
+        r_proto_reb["n_candidates"],
+    ])
     rem = tot_n - poly - cross
 
     poly_pct = 100.0 * poly / tot_n
@@ -495,34 +520,34 @@ def generate_fig4_wbm_collapse_and_phase_switching() -> None:
     rem_pct = 100.0 * rem / tot_n
 
     x1 = np.arange(len(groups))
-    w1 = 0.48
-    ax1.bar(x1, poly_pct, width=w1, color="#D62728", alpha=0.88, label="Collapse: Same-Composition Polymorph")
-    ax1.bar(x1, cross_pct, bottom=poly_pct, width=w1, color="#FF7F0E", alpha=0.90, label="Collapse: Cross-Composition Decomposition")
-    ax1.bar(x1, rem_pct, bottom=poly_pct + cross_pct, width=w1, color="#2CA02C", alpha=0.85, label="Remains Stable on Intra-WBM Hull")
+    w1 = 0.54
+    ax1.bar(x1, poly_pct, width=w1, color="#D62728", alpha=0.88, label="Optimal Decomp.: Same-Composition Polymorph")
+    ax1.bar(x1, cross_pct, bottom=poly_pct, width=w1, color="#FF7F0E", alpha=0.90, label="Optimal Decomp.: Cross-Composition")
+    ax1.bar(x1, rem_pct, bottom=poly_pct + cross_pct, width=w1, color="#2CA02C", alpha=0.85, label="Remains Stable on Evaluated Hull")
 
     for xi, p_v, c_v, r_v, p_n, c_n, r_n in zip(x1, poly_pct, cross_pct, rem_pct, poly, cross, rem):
-        ax1.text(xi, p_v / 2, f"{p_v:.1f}%\n({p_n:,})", ha="center", va="center", color="white", fontsize=8.5, fontweight="bold")
-        ax1.text(xi, p_v + c_v / 2, f"{c_v:.1f}%\n({c_n:,})", ha="center", va="center", color="white", fontsize=8.5, fontweight="bold")
-        ax1.text(xi, p_v + c_v + r_v / 2, f"{r_v:.1f}%\n({r_n:,})", ha="center", va="center", color="white", fontsize=8.5, fontweight="bold")
+        ax1.text(xi, p_v / 2, f"{p_v:.1f}%\n({p_n:,})", ha="center", va="center", color="white", fontsize=7.5, fontweight="bold")
+        ax1.text(xi, p_v + c_v / 2, f"{c_v:.1f}%\n({c_n:,})", ha="center", va="center", color="white", fontsize=7.5, fontweight="bold")
+        ax1.text(xi, p_v + c_v + r_v / 2, f"{r_v:.1f}%\n({r_n:,})", ha="center", va="center", color="white", fontsize=7.5, fontweight="bold")
         ax1.text(
             xi,
             p_v + c_v + 1.0,
-            f"Total Collapsed: {p_v + c_v:.2f}%",
+            f"{p_v + c_v:.2f}%",
             ha="center",
             va="bottom",
-            fontsize=8.2,
+            fontsize=8.0,
             fontweight="bold",
             color="#7A0000",
-            bbox=dict(boxstyle="round,pad=0.18", facecolor="white", edgecolor="#D62728", alpha=0.92),
+            bbox=dict(boxstyle="round,pad=0.16", facecolor="white", edgecolor="#D62728", alpha=0.92),
         )
 
     ax1.set_xticks(x1)
-    ax1.set_xticklabels(groups, fontsize=9.0)
+    ax1.set_xticklabels(groups, fontsize=7.9)
     ax1.set_ylabel("Share of Static-MP2020-Stable Candidates (%)")
-    ax1.set_ylim(0, 118)
+    ax1.set_ylim(0, 122)
     ax1.grid(axis="y", linestyle="--", alpha=0.35)
-    ax1.set_title("(a) WBM Batch-Discovery Hull Collapse Breakdown", pad=10)
-    ax1.legend(loc="upper center", frameon=True, framealpha=0.94, fontsize=8.0, ncol=1)
+    ax1.set_title("(a) WBM Hull Collapse Across 4 Competitor-Pool Regimes", pad=10)
+    ax1.legend(loc="upper center", frameon=True, framealpha=0.94, fontsize=7.6, ncol=1)
 
     # 패널 (b): 4대 DB Fragile 비율 + Phase Switching
     dbs = [
@@ -654,7 +679,7 @@ def generate_fig5_certmat_architecture() -> None:
         "Exact Q & Z3 SMT\n\n"
         "- Fraction Gauss-Jordan\n"
         "- Z3 SMT Tie Fallback\n"
-        "  (1.37% of LPs)\n"
+        "  (1.37% of Audits)\n"
         "- Exact LDL^T + Rank-1\n"
         "- Emit 12 Rational\n"
         "  Certificate Types",
@@ -670,12 +695,12 @@ def generate_fig5_certmat_architecture() -> None:
         21.0,
         "4. certmat-check",
         "Lean 4 v4.16.0 Kernel\n\n"
-        "- 51 Core Theorems\n"
+        "- 53 Core Theorems\n"
         "- 0 Mathlib / 0 sorry\n"
         "- Standard Axioms Only\n"
+        "- Two-Sided Flip Certs\n"
         "- Farkas / RefCancel /\n"
-        "  IntervalHull / Born\n"
-        "  Voigt + Mandel Weyl",
+        "  Born Voigt + Mandel",
         "#D1FAE5",
         "#059669",
         "#064E3B",
@@ -693,7 +718,8 @@ def generate_fig5_certmat_architecture() -> None:
         "- 540 / 540 Raw-DB\n"
         "  Full-Vector Binding\n"
         "- 15 / 15 Pytest Suites\n"
-        "- 49-File SHA-256 Lock",
+        "- Git-Tracked SHA-256\n"
+        "  Release Manifest",
         "#F3E8FF",
         "#7C3AED",
         "#4C1D95",
@@ -708,10 +734,10 @@ def generate_fig5_certmat_architecture() -> None:
     ax.text(
         50,
         1.5,
-        "Total Audited: 1,312,869 Stability Evaluations (1,278,545 Competed LPs + 1 Uncompeted + 34,323 Elastic Tensors) | Fail-Closed Reproducibility via `reproduce_all.py`",
+        "Total Audited: 1,312,869 Stability Evaluations (<=927,417 Distinct Material IDs; 1,278,545 LPs + 1 Uncomp. + 34,323 Elastic) | Fail-Closed `reproduce_all.py`",
         ha="center",
         va="center",
-        fontsize=8.4,
+        fontsize=8.2,
         color="#334155",
         style="italic",
     )

@@ -1894,7 +1894,7 @@
   "certificate_verification": {
     "matched_pbe": {
       "tsv_file": "certs_gnome_matched_sample.tsv",
-      "tsv_sha256": "8e4ef246bd5dc3ebdf2392fafafdc30f15ec3efd826c8dc11374c918cf1f1f4c",
+      "tsv_sha256": "baccd6ab3247a16ddb8d80f568df6b60b1821111d40c2cfb55c6e18a0120c029",
       "written": 5000,
       "independent_exact_check": {
         "tsv_path": "C:\\Users\\USER\\.gemini\\antigravity\\scratch\\certmat\\results\\certs_gnome_matched_sample.tsv",
@@ -1923,7 +1923,7 @@
     },
     "matched_r2scan": {
       "tsv_file": "certs_gnome_matched_r2scan_sample.tsv",
-      "tsv_sha256": "992349fd45e372a181bb6611f4fff922b97b8bca0f1ebc351a8810046ec9e0f3",
+      "tsv_sha256": "9be355f9d655e97e27c8ce53d76ffbc1f38b18f3da385ec73baad4f20fbfd379",
       "written": 5000,
       "independent_exact_check": {
         "tsv_path": "C:\\Users\\USER\\.gemini\\antigravity\\scratch\\certmat\\results\\certs_gnome_matched_r2scan_sample.tsv",
@@ -1951,5 +1951,15 @@
         "all_passed": true
       }
     }
+  },
+  "population_dedup_summary": {
+    "gnome_pbe_rows": 554054,
+    "gnome_r2scan_rows": 139541,
+    "gnome_shared_ids": 117043,
+    "gnome_union_distinct_ids": 576552,
+    "jarvis_phase_rows": 93902,
+    "wbm_phase_rows": 256963,
+    "four_db_phase_rows_sum": 1044460,
+    "four_db_distinct_material_records_upper_bound": 927417
   }
 }

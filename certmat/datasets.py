@@ -35,9 +35,9 @@ GNOME_R2SCAN_URL = (
     "gnome_data/stable_materials_r2scan.csv"
 )
 
-# NIST JARVIS-DFT 3D Figshare 레코드 (DOI: 10.6084/m9.figshare.6815699)
+# NIST JARVIS-DFT 3D Figshare 레코드 (DOI: 10.6084/m9.figshare.6815699, jdft_3d-9-24-2025.json)
 JARVIS_FIGSHARE_API = "https://api.figshare.com/v2/articles/6815699"
-JARVIS_FALLBACK_URL = "https://figshare.com/ndownloader/files/38521619"
+JARVIS_FALLBACK_URL = "https://figshare.com/ndownloader/files/64391379"
 
 # Matbench Discovery Figshare 레코드 (Article 22715158)
 WBM_FIGSHARE_API = "https://api.figshare.com/v2/articles/22715158"

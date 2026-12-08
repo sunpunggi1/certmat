@@ -1,38 +1,38 @@
 {
-  "generated_at_utc": "2026-11-23T13:17:30Z",
-  "n_files": 53,
+  "generated_at_utc": "2026-12-08T11:20:35Z",
+  "n_files": 55,
   "files": {
     "results/jarvis_elastic_summary.json": {
-      "bytes": 32036,
-      "sha256": "f371430b7e986063266f58b4d1315da72e2eedea559892179ad8f2d9d9589d08"
+      "bytes": 30972,
+      "sha256": "0ee1167f44f961b1fb664dd292a41caf24c4522c9871565df7d7b2ed5b78ede2"
     },
     "results/jarvis_phase_summary.json": {
-      "bytes": 19722,
-      "sha256": "1f1cbcda5024c27bb7136ed499225c10c1b98b30583e14fedd2b68fc1a8bfe89"
+      "bytes": 19310,
+      "sha256": "e6cd59df66d4351ea8c3eb425b12a29fb33f2f4d74c173816f1a31d82a80eb09"
     },
     "results/wbm_phase_summary.json": {
-      "bytes": 20978,
-      "sha256": "d7a6759c37312c0b888315976b0e452fde605fa33b1ecd5a05fb353cb489ee84"
+      "bytes": 22574,
+      "sha256": "99da5330b65bfe7157dc82675567eaf6862c1286b78bf1daff4d49ea2743811f"
     },
     "results/gnome_crossval_summary.json": {
-      "bytes": 62597,
-      "sha256": "d8a9ea9feba182046f10de2d43506113c3d279f23599471926fc211136373ffb"
+      "bytes": 60976,
+      "sha256": "b7a592c5e0f667d08ed6a6a04ca0dce578e745cce2e790a60b3fb3d0db604a04"
     },
     "results/gnome_r2scan_full_summary.json": {
-      "bytes": 14776,
-      "sha256": "a5a42d220d1164007ccd5110341cdada77dd88d205bd014d8c1cbeaaa3868f30"
+      "bytes": 14268,
+      "sha256": "a4fb1630e0ad4ce6c3f10ccfd3196250602d445ffee73c74751a8cc7e675388a"
     },
     "results/gnome_pbe_full_summary.json": {
-      "bytes": 16521,
-      "sha256": "e7d90b6ea5573fb5891f608b07ccbbcc306d637ca8a16ec2fdee1e7094e4f2a2"
+      "bytes": 15964,
+      "sha256": "988f778ee2b31501e816925ae27d52b3615ee0b2dea621598ebb22125b0bb866"
     },
     "results/supplementary_analysis.json": {
-      "bytes": 16873,
-      "sha256": "0cabc7114ce5b06093e89af941130c924c433dc837d323b5411eba6f98027ca4"
+      "bytes": 16351,
+      "sha256": "ca22d6ed3c1b479b61fbdaf163876629e6c7cb977838c0ee9b9e333dfb7720f8"
     },
     "results/lean_verification_report.json": {
-      "bytes": 13799,
-      "sha256": "07eee732eece7c071864c6fc00ed952cd4364c4d3097a7503e141c285dd3d914"
+      "bytes": 13645,
+      "sha256": "1d567f5d683f53d8437bac6b436504e67804089ccc4f95de64e1de206afcf616"
     },
     "results/certs_jarvis_elastic_all.tsv": {
       "bytes": 19067869,
@@ -43,36 +43,36 @@
       "sha256": "5389c84a78c0388ba8e5011ae1cc8b9f033be4a3a57f6035567dbb0141c60dc7"
     },
     "results/certs_jarvis_phase_sample.tsv": {
-      "bytes": 7483544,
-      "sha256": "0ecd5adcb15f5281a0ef986a0d148663f49bba99305207d0d12f8c1e9b0047f6"
+      "bytes": 7632163,
+      "sha256": "1e71d24964da2994728ab836c592d4883025e3b9fbc311ca0eb4949ae49dbd89"
     },
     "results/certs_wbm_phase_sample.tsv": {
-      "bytes": 7323176,
-      "sha256": "7a9efb4cbe41dc9ae6b0efc1d8a8ba6f3eec404573aef6f0e499cde97eed0fcb"
+      "bytes": 7458892,
+      "sha256": "d0ba1ad9dd56503cfcf1be9d5f11c82fc8392cd88b1d9e08184c9f68cb9fa683"
     },
     "results/certs_gnome_matched_sample.tsv": {
-      "bytes": 3161013,
-      "sha256": "8e4ef246bd5dc3ebdf2392fafafdc30f15ec3efd826c8dc11374c918cf1f1f4c"
+      "bytes": 3233039,
+      "sha256": "baccd6ab3247a16ddb8d80f568df6b60b1821111d40c2cfb55c6e18a0120c029"
     },
     "results/certs_gnome_matched_r2scan_sample.tsv": {
-      "bytes": 3165294,
-      "sha256": "992349fd45e372a181bb6611f4fff922b97b8bca0f1ebc351a8810046ec9e0f3"
+      "bytes": 3235031,
+      "sha256": "9be355f9d655e97e27c8ce53d76ffbc1f38b18f3da385ec73baad4f20fbfd379"
     },
     "results/certs_gnome_r2scan_sample.tsv": {
-      "bytes": 3388191,
-      "sha256": "c8f8eba824379b339f3ee9f2e800f84a4a48e352d0b4f692ca0cf5e3be2d9c62"
+      "bytes": 3473199,
+      "sha256": "81a1dbd63d620aa5581cdae122ec44143c71163c03240d2887192794f9d39d86"
     },
     "results/certs_gnome_pbe_sample.tsv": {
-      "bytes": 11893776,
-      "sha256": "72ac8d2123a059d6c28e271ffd1089096619ba47b5d22b01e6991fe91f4f1ffb"
+      "bytes": 12228000,
+      "sha256": "c5e95691f8d97a42f0f92dfac936fba6eaff89a99ee141a14fb89bf97b14b023"
     },
     "lean/CertMat/BornElastic.lean": {
       "bytes": 57685,
       "sha256": "6169e9bbb0fe5fdf02a3e6d30efe05a97b4167b053b1a2fd47fc139f0d6a1b4a"
     },
     "lean/CertMat/Checker.lean": {
-      "bytes": 26314,
-      "sha256": "f01cd95735172049a9195e57e59dd77c74eaa01dc713e6001b43605e314d22bd"
+      "bytes": 27157,
+      "sha256": "c84c6cea8261be55559fa3e41df37da741c29017b0f947ddc3ae8fcacffac11d"
     },
     "lean/CertMat/ExactRat.lean": {
       "bytes": 47119,
@@ -83,8 +83,8 @@
       "sha256": "a5097d4816dbddbf670dbdb17a882c58563f72b3c009bc1e80f45d61b1b6d221"
     },
     "lean/CertMat/IntervalHull.lean": {
-      "bytes": 17041,
-      "sha256": "9cb984b84883a7747529c61f43ca07223e9e3924c058af5d1f2c02f7e64f8f0b"
+      "bytes": 20983,
+      "sha256": "f3517562abea8a738a2bf5fac17cdcac72864c121fadc00e9fe44beb1bbda24f"
     },
     "lean/CertMat/RefErrorCancel.lean": {
       "bytes": 7186,
@@ -99,56 +99,20 @@
       "sha256": "4ee826411aec20d4e5b9f3c1098279e237d103d0767a69c998b17bdf0af88e60"
     },
     "lean/Main.lean": {
-      "bytes": 19442,
-      "sha256": "273538e84fce2976e2b59e9e4c05faf8100e4b574b233dc786fe332396aa4a40"
+      "bytes": 19950,
+      "sha256": "c04f0cba1e12a6abce8c84ecd22d7813416b002dc1bb0149fe6a7b375166dfde"
     },
     "lean/lean-toolchain": {
       "bytes": 25,
       "sha256": "b3f7d43e005c36e7980721171c8809899ec3c0bc338f35568f54606beb7149a8"
-    },
-    "lean/.lake/build/lib/CertMat/BornElastic.olean": {
-      "bytes": 604800,
-      "sha256": "5d0f280e13d30356ede27505dbebada43dab1b83cedcfdbe21cc50418c60a967"
-    },
-    "lean/.lake/build/lib/CertMat/Checker.olean": {
-      "bytes": 526784,
-      "sha256": "17908edfc0f23679e818857128e393eeda3fd6eb66c8457ab8624ee784c02da3"
-    },
-    "lean/.lake/build/lib/CertMat/ExactRat.olean": {
-      "bytes": 1179648,
-      "sha256": "ea6b63490d4859bb3b2659d161ede94402b86100acddab116864e3b8d981a659"
-    },
-    "lean/.lake/build/lib/CertMat/Farkas.olean": {
-      "bytes": 131464,
-      "sha256": "7922146dce5f7e04d7a5263af9be2d7aa13a26bac2c18d7925c075305c9f3ba3"
-    },
-    "lean/.lake/build/lib/CertMat/IntervalHull.olean": {
-      "bytes": 193008,
-      "sha256": "ab61b4e565c6dbe3f2b868e6b65679873f8a137d7566200f2106a9e28deb74ae"
-    },
-    "lean/.lake/build/lib/CertMat/RefErrorCancel.olean": {
-      "bytes": 79984,
-      "sha256": "79f4cfc26d062912bda62bcc10ccb856a298db6381de0e1068263b27556a0933"
-    },
-    "lean/.lake/build/lib/CertMat.olean": {
-      "bytes": 16848,
-      "sha256": "6236334bd60dc167fbcadb1f9086fbed015eb9be1e44ee24740494dac8c43585"
-    },
-    "lean/.lake/build/lib/Main.olean": {
-      "bytes": 931480,
-      "sha256": "6dc46c8f6bca67b285fb168cf80054b330dca4e76f727ac89514739685ca4739"
-    },
-    "lean/.lake/build/bin/certmat-check.exe": {
-      "bytes": 7135232,
-      "sha256": "255b8e036ccce9a1a3b1c90a7ec25d1a9a655c8fa1ee7af007fb47079eab2eb4"
     },
     "certmat/__init__.py": {
       "bytes": 91,
       "sha256": "da76084b062a0fedf0029fad1f7668a496d456a472ed1e683bb8a711e45b2527"
     },
     "certmat/datasets.py": {
-      "bytes": 9093,
-      "sha256": "69d975fa96d572f24fa96a2b5fb45df138b30868b8bda20a642753811984702a"
+      "bytes": 9117,
+      "sha256": "b552c615bb6f5d19fefbd84c6b3671f7fcf8f9aa8c51bac4943fad54fb864bfb"
     },
     "certmat/elastic_audit.py": {
       "bytes": 28207,
@@ -159,12 +123,12 @@
       "sha256": "9c4a5f425632aff51d0e3e967c2059c7cd5c58ee315630ddcb95c50f2d35607c"
     },
     "certmat/lean_bridge.py": {
-      "bytes": 34199,
-      "sha256": "8fe48c580c7f44d6edd27670a15d0c1efcdc3edcd925eb799c5288abfb9d425f"
+      "bytes": 36564,
+      "sha256": "1d1fd151b9ba403888a2b35ad9d5cf66fdace8b7588273dc7df5cabf1234f282"
     },
     "certmat/phase_audit.py": {
-      "bytes": 25400,
-      "sha256": "a073dddf912e0026ab51233d5f8f07ade01ea4fe8ddb039c57a4576dcc053b04"
+      "bytes": 25877,
+      "sha256": "2643401cdd204e84e758a719f596c0b6da471e4ae21a26f196de83314cd2e9cb"
     },
     "certmat/uncertainty.py": {
       "bytes": 8368,
@@ -175,44 +139,88 @@
       "sha256": "dd84b96dba31b667b0794430161fc81f59dd21204e72a38e38c55a51e5572bca"
     },
     "scripts/generate_figures.py": {
-      "bytes": 32014,
-      "sha256": "314025c002afa98b33732591e3bacb03f95b68f81a14b2b124782035f0e8dc6a"
+      "bytes": 32739,
+      "sha256": "5964c2ec39bfb121841a0f7047d7a5ad70fbcb5b4b263c3eced8ece32d7cd686"
     },
     "scripts/repro_jarvis_ehull_bug.py": {
       "bytes": 5166,
       "sha256": "33ba908f57c6417445a387a6ffee770fb7ce7615bd31bd38de5cd915cefdaebd"
     },
     "scripts/run_full_audit.py": {
-      "bytes": 76496,
-      "sha256": "f9d1e1d71ad59afeb45659ce5103a099d208495a58ee7f37e9ecefe317e11f92"
+      "bytes": 83127,
+      "sha256": "50267e62c6ec8ebec5f5aebe8fc4da92ead93e3b7b76c2ac95ad74166c1f606a"
     },
     "scripts/run_supplementary_analysis.py": {
       "bytes": 37787,
       "sha256": "80d283273733ef93da5f511a7465a633a1cb8ca8f819ebcf09b6f89b4e07f8a5"
     },
     "tests/test_certmat.py": {
-      "bytes": 41713,
-      "sha256": "5604501d84ecf2ea17a9788275a962e1386bd05c9a05e5981ca326f94151134a"
+      "bytes": 43847,
+      "sha256": "6cd72b53ed75362a1ea63cd9fbe03d3f53d5a0ce85ba1e8c93f3d1792fa59372"
     },
     "reproduce_all.py": {
-      "bytes": 33306,
-      "sha256": "190266f26c19c899b1f43bf54b51cbf14f596a05447c506f10daaee15cc822e7"
+      "bytes": 33731,
+      "sha256": "e89cb3d5412add37fac2c7e5f01632bdd0ffb25cea1dccac07e4a7d7c6dbfc22"
+    },
+    "paper/certmat_paper.tex": {
+      "bytes": 42893,
+      "sha256": "2b1cfc49f2586e99315edf4fedfe90d9693a3cbbf0f487bf57bddeb4f026d7c1"
+    },
+    "paper/references.bib": {
+      "bytes": 6422,
+      "sha256": "c6d12070a0f19a5d73fca63759c877d7313959438c8a3f426f46b9ee4fd92505"
     },
     "paper/certmat_paper.md": {
-      "bytes": 49501,
-      "sha256": "ed1a2dcb3104fe075dc4c8aa40aa054c5977d736d872da75ce68c84f6829a6c9"
+      "bytes": 53089,
+      "sha256": "0f9b1e4857e5ce27808a07cf9f5f8831cb1400c99aa337a6fd9d180dece2e2cf"
     },
     "paper/certmat_summary_ko.md": {
-      "bytes": 14790,
-      "sha256": "3a2e7348873a769d090a017609f6a22d9c23ca151ef2678c612c3f4f0adbb4b3"
-    },
-    "paper/.issue_body.md": {
-      "bytes": 6212,
-      "sha256": "7e7b00d1db749dc48d5a8396d837a97fdda0704ff904ef155b66ffcf53797c81"
+      "bytes": 15499,
+      "sha256": "d601d8a6e4ff57007199e14b6db317bd7e8235bf29782666d8deab4e9d1b8447"
     },
     "paper/jarvis_issue_draft.md": {
-      "bytes": 6341,
-      "sha256": "0e47e00e3d59009a5171a8f269116362a1fd12d2f22145e98a08aa360adb6c07"
+      "bytes": 6433,
+      "sha256": "5886e7bb0df5cdf71528fa324ee50cbfcd2a99a2888c92e94b34deb57ad06f81"
+    },
+    "paper/figures/fig1_gnome_theorem2_and_crossval.png": {
+      "bytes": 422485,
+      "sha256": "53626d1b73ec989b3e662ff8d90e7dc1e17687640c3578f2a6d891a2e1b6d98f"
+    },
+    "paper/figures/fig2_jarvis_ehull_forensic.png": {
+      "bytes": 415769,
+      "sha256": "453467bc2c060b920a9acac20b9d0aaa285c70b0efb87356441cf3f011598aee"
+    },
+    "paper/figures/fig3_jarvis_elastic_born_mandel.png": {
+      "bytes": 478871,
+      "sha256": "e32274e6087fe569ea993d84537e65c4290da31cc948207f54d28b126d1b2b76"
+    },
+    "paper/figures/fig4_wbm_collapse_and_phase_switching.png": {
+      "bytes": 408044,
+      "sha256": "4a80d44ba13ee08d3a85e687ff29c7a028313ff7efc573d6bdcf26bd0a2623c6"
+    },
+    "paper/figures/fig5_certmat_architecture.png": {
+      "bytes": 377542,
+      "sha256": "58c739138f252bfcbdea6171471e817ed221ee7da8c40891df2cfb9522e5f110"
+    },
+    "paper/figures/fig1_gnome_theorem2_and_crossval.pdf": {
+      "bytes": 44152,
+      "sha256": "60e37e2159403d5de1e38b39f759eb317ce8890f3851cc0d1a52f4dceaceb92b"
+    },
+    "paper/figures/fig2_jarvis_ehull_forensic.pdf": {
+      "bytes": 45899,
+      "sha256": "b8a87df01b47f20d6cf29c3177b22beaac4df78ce63edb48048dd9c876ea5796"
+    },
+    "paper/figures/fig3_jarvis_elastic_born_mandel.pdf": {
+      "bytes": 40218,
+      "sha256": "114355fdb78e084fa439bba74dbd3da954ee79b5c71944cedcf49b88ff4118d1"
+    },
+    "paper/figures/fig4_wbm_collapse_and_phase_switching.pdf": {
+      "bytes": 38968,
+      "sha256": "9adf502ee9c08314daa4d285f29c294f3630322b6efe4007729c0a30202eca4a"
+    },
+    "paper/figures/fig5_certmat_architecture.pdf": {
+      "bytes": 54278,
+      "sha256": "b8865895de8b54dc40b28c2c516f072bc4eb0f8b3a3274524f03aaf65ae2795b"
     }
   }
 }

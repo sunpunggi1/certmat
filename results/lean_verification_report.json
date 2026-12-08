@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-11-23T13:17:30Z",
+  "generated_at_utc": "2026-12-08T11:03:22Z",
   "lean_toolchain": "leanprover/lean4:v4.16.0",
   "lean_kernel_check": {
     "n_lean_files": 9,
@@ -13,13 +13,13 @@
     },
     "binary_exists": true,
     "binary_path": "C:\\Users\\USER\\.gemini\\antigravity\\scratch\\certmat\\lean\\.lake\\build\\bin\\certmat-check.exe",
-    "binary_sha256": "255b8e036ccce9a1a3b1c90a7ec25d1a9a655c8fa1ee7af007fb47079eab2eb4",
+    "binary_sha256": "310c0fba949a36eaf8b3609073f42bb2e77f7d8e48f71bbcc3e5a95e45e501eb",
     "olean_sha256": "6236334bd60dc167fbcadb1f9086fbed015eb9be1e44ee24740494dac8c43585",
     "axioms_check": {
       "lean_available": true,
       "returncode": 0,
-      "n_theorems_checked": 51,
-      "n_theorems_expected": 51,
+      "n_theorems_checked": 53,
+      "n_theorems_expected": 53,
       "missing_theorems": [],
       "non_standard_axioms": {},
       "zero_sorry_ax": true,
@@ -115,6 +115,16 @@
           "Quot.sound"
         ],
         "CertMat.interval_fragile_stab_witness": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "CertMat.interval_fragile_destab_flip_witness": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "CertMat.interval_fragile_stab_flip_witness": [
           "propext",
           "Classical.choice",
           "Quot.sound"
@@ -275,14 +285,14 @@
     },
     "file_sha256": {
       "lean/CertMat/BornElastic.lean": "6169e9bbb0fe5fdf02a3e6d30efe05a97b4167b053b1a2fd47fc139f0d6a1b4a",
-      "lean/CertMat/Checker.lean": "f01cd95735172049a9195e57e59dd77c74eaa01dc713e6001b43605e314d22bd",
+      "lean/CertMat/Checker.lean": "c84c6cea8261be55559fa3e41df37da741c29017b0f947ddc3ae8fcacffac11d",
       "lean/CertMat/ExactRat.lean": "56a1960d5885c476f545ea326a4dc4449e49f5de22b9f1451c63bedc03130f2c",
       "lean/CertMat/Farkas.lean": "a5097d4816dbddbf670dbdb17a882c58563f72b3c009bc1e80f45d61b1b6d221",
-      "lean/CertMat/IntervalHull.lean": "9cb984b84883a7747529c61f43ca07223e9e3924c058af5d1f2c02f7e64f8f0b",
+      "lean/CertMat/IntervalHull.lean": "f3517562abea8a738a2bf5fac17cdcac72864c121fadc00e9fe44beb1bbda24f",
       "lean/CertMat/RefErrorCancel.lean": "fc8ed87302ddd4ccfd02e76ce8e258b167bba511fdca47694c613813443b8ae9",
       "lean/CertMat.lean": "85b23529b0f9b863c93511322be6bfa39341bd437487645e9c64916d031074b3",
       "lean/lakefile.lean": "4ee826411aec20d4e5b9f3c1098279e237d103d0767a69c998b17bdf0af88e60",
-      "lean/Main.lean": "273538e84fce2976e2b59e9e4c05faf8100e4b574b233dc786fe332396aa4a40"
+      "lean/Main.lean": "c04f0cba1e12a6abce8c84ecd22d7813416b002dc1bb0149fe6a7b375166dfde"
     }
   },
   "tsv_certificate_verification": {
@@ -294,7 +304,7 @@
     "independent_all_passed": true,
     "per_file": {
       "certs_gnome_matched_r2scan_sample.tsv": {
-        "sha256": "992349fd45e372a181bb6611f4fff922b97b8bca0f1ebc351a8810046ec9e0f3",
+        "sha256": "9be355f9d655e97e27c8ce53d76ffbc1f38b18f3da385ec73baad4f20fbfd379",
         "lean_total": 5000,
         "lean_passed": 5000,
         "lean_failed": 0,
@@ -307,7 +317,7 @@
         }
       },
       "certs_gnome_matched_sample.tsv": {
-        "sha256": "8e4ef246bd5dc3ebdf2392fafafdc30f15ec3efd826c8dc11374c918cf1f1f4c",
+        "sha256": "baccd6ab3247a16ddb8d80f568df6b60b1821111d40c2cfb55c6e18a0120c029",
         "lean_total": 5000,
         "lean_passed": 5000,
         "lean_failed": 0,
@@ -319,7 +329,7 @@
         }
       },
       "certs_gnome_pbe_sample.tsv": {
-        "sha256": "72ac8d2123a059d6c28e271ffd1089096619ba47b5d22b01e6991fe91f4f1ffb",
+        "sha256": "c5e95691f8d97a42f0f92dfac936fba6eaff89a99ee141a14fb89bf97b14b023",
         "lean_total": 5000,
         "lean_passed": 5000,
         "lean_failed": 0,
@@ -331,7 +341,7 @@
         }
       },
       "certs_gnome_r2scan_sample.tsv": {
-        "sha256": "c8f8eba824379b339f3ee9f2e800f84a4a48e352d0b4f692ca0cf5e3be2d9c62",
+        "sha256": "81a1dbd63d620aa5581cdae122ec44143c71163c03240d2887192794f9d39d86",
         "lean_total": 5000,
         "lean_passed": 5000,
         "lean_failed": 0,
@@ -368,7 +378,7 @@
         }
       },
       "certs_jarvis_phase_sample.tsv": {
-        "sha256": "0ecd5adcb15f5281a0ef986a0d148663f49bba99305207d0d12f8c1e9b0047f6",
+        "sha256": "1e71d24964da2994728ab836c592d4883025e3b9fbc311ca0eb4949ae49dbd89",
         "lean_total": 5000,
         "lean_passed": 5000,
         "lean_failed": 0,
@@ -381,7 +391,7 @@
         }
       },
       "certs_wbm_phase_sample.tsv": {
-        "sha256": "7a9efb4cbe41dc9ae6b0efc1d8a8ba6f3eec404573aef6f0e499cde97eed0fcb",
+        "sha256": "d0ba1ad9dd56503cfcf1be9d5f11c82fc8392cd88b1d9e08184c9f68cb9fa683",
         "lean_total": 5000,
         "lean_passed": 5000,
         "lean_failed": 0,

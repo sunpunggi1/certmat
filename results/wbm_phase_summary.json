@@ -451,7 +451,58 @@
     "not_robust_25mev_on_wbm_intracatalog": 36637,
     "not_robust_25mev_pct": 85.82505622188906,
     "not_robust_hetero_on_wbm_intracatalog": 38296,
-    "not_robust_hetero_pct": 89.71139430284857
+    "not_robust_hetero_pct": 89.71139430284857,
+    "four_regime_competitor_pool_decomposition": {
+      "full_wbm_plus_elem_refs": {
+        "n_candidates": 42688,
+        "n_pool": 256963,
+        "add_elemental_refs": true,
+        "strictly_unstable": 19894,
+        "strictly_unstable_pct": 46.6033,
+        "optimal_decomp_single_same_polymorph": 12372,
+        "optimal_decomp_single_same_polymorph_pct_of_unstable": 62.1896,
+        "optimal_decomp_cross_composition": 7522,
+        "optimal_decomp_cross_composition_pct_of_unstable": 37.8104,
+        "candidates_with_strictly_lower_same_comp_polymorph": 14234
+      },
+      "pure_wbm_competitors_only": {
+        "n_candidates": 42688,
+        "n_pool": 256963,
+        "add_elemental_refs": false,
+        "strictly_unstable": 19075,
+        "strictly_unstable_pct": 44.6847,
+        "optimal_decomp_single_same_polymorph": 12664,
+        "optimal_decomp_single_same_polymorph_pct_of_unstable": 66.3906,
+        "optimal_decomp_cross_composition": 6411,
+        "optimal_decomp_cross_composition_pct_of_unstable": 33.6094,
+        "candidates_with_strictly_lower_same_comp_polymorph": 14234
+      },
+      "proto_rebuilt_hull_plus_elem_refs": {
+        "n_candidates": 32805,
+        "n_pool": 215488,
+        "add_elemental_refs": true,
+        "strictly_unstable": 10913,
+        "strictly_unstable_pct": 33.2663,
+        "optimal_decomp_single_same_polymorph": 5484,
+        "optimal_decomp_single_same_polymorph_pct_of_unstable": 50.252,
+        "optimal_decomp_cross_composition": 5429,
+        "optimal_decomp_cross_composition_pct_of_unstable": 49.748,
+        "candidates_with_strictly_lower_same_comp_polymorph": 6024
+      },
+      "proto_rebuilt_hull_pure_wbm_only": {
+        "n_candidates": 32805,
+        "n_pool": 215488,
+        "add_elemental_refs": false,
+        "strictly_unstable": 10135,
+        "strictly_unstable_pct": 30.8947,
+        "optimal_decomp_single_same_polymorph": 5586,
+        "optimal_decomp_single_same_polymorph_pct_of_unstable": 55.1159,
+        "optimal_decomp_cross_composition": 4549,
+        "optimal_decomp_cross_composition_pct_of_unstable": 44.8841,
+        "candidates_with_strictly_lower_same_comp_polymorph": 6024
+      }
+    },
+    "candidates_with_strictly_lower_same_comp_polymorph": 14234
   },
   "theorem2_mp2020_correction_decomposition": {
     "n_materials": 256963,
@@ -633,7 +684,7 @@
   },
   "certificate_verification": {
     "tsv_file": "certs_wbm_phase_sample.tsv",
-    "tsv_sha256": "7a9efb4cbe41dc9ae6b0efc1d8a8ba6f3eec404573aef6f0e499cde97eed0fcb",
+    "tsv_sha256": "d0ba1ad9dd56503cfcf1be9d5f11c82fc8392cd88b1d9e08184c9f68cb9fa683",
     "written": 5000,
     "independent_exact_check": {
       "tsv_path": "C:\\Users\\USER\\.gemini\\antigravity\\scratch\\certmat\\results\\certs_wbm_phase_sample.tsv",

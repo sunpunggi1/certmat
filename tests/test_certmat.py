@@ -8,7 +8,7 @@ CertMat 핵심 수학·물리·형식검증 엔진 전수 단위 및 차분(Diff
    음수 가중치 거부, 무작위 화학계 동질이상 가지치기 무손실 동치 검증
 4. 정리 4: 6x6 탄성 텐서 정확한 유리수 LDL^T, 비양정치 반례 벡터, Voigt/Mandel Weyl 강건성,
    구성적 WEYL_FRAGILE 및 MANDEL_WEYL_FRAGILE 랭크-1 섭동 반례, VASP/IEEE/축치환/능면체 결정계 대칭성 검증
-5. Lean 4 커널 기계 검증: `#print axioms` 51정리 표준 공리 전용(sorryAx 0건), 금지 우회 키워드 0건,
+5. Lean 4 커널 기계 검증: `#print axioms` 53정리 표준 공리 전용(sorryAx 0건), 금지 우회 키워드 0건,
    컴파일된 `certmat-check` 바이너리 vs 독립 Fraction 검증기 12종 전체 차분 파싱·변조 거부 동치 테스트
 6. 원클릭 재현(`reproduce_all.py`) fail-closed 무결성 및 논문-JSON 수치 자동 정합성 검증
 """
@@ -571,16 +571,16 @@ def test_lean_binary_and_independent_verifier_differential_parity(tmp_path: Path
          "eps": Fraction(1), "cx": cx, "c": comp,
          "en": [Fraction(0), Fraction(0)], "w": [Fraction(1, 10), Fraction(1, 10)],
          "lam": [Fraction(1, 2), Fraction(1, 2)]},
-        # INTERVAL_FRAGILE_DESTAB
+        # INTERVAL_FRAGILE_DESTAB (양면 전복 증명서: 명목 안정 mu_nom + 극점 불안정 lam)
         {"kind": "INTERVAL_FRAGILE_DESTAB", "m": 2, "E": 2, "ex": Fraction(-1, 20), "wx": Fraction(1, 10),
          "eps": Fraction(1), "cx": cx, "c": comp,
          "en": [Fraction(0), Fraction(0)], "w": [Fraction(1, 10), Fraction(1, 10)],
-         "lam": [Fraction(1, 2), Fraction(1, 2)]},
-        # INTERVAL_FRAGILE_STAB
+         "mu_nom": [Fraction(0), Fraction(0)], "lam": [Fraction(1, 2), Fraction(1, 2)]},
+        # INTERVAL_FRAGILE_STAB (양면 전복 증명서: 명목 불안정 lam_nom + 극점 안정 mu)
         {"kind": "INTERVAL_FRAGILE_STAB", "m": 2, "E": 2, "ex": Fraction(1, 20), "wx": Fraction(1, 10),
          "eps": Fraction(1), "cx": cx, "c": comp,
          "en": [Fraction(0), Fraction(0)], "w": [Fraction(1, 10), Fraction(1, 10)],
-         "mu": [Fraction(1, 10), Fraction(1, 10)]},
+         "lam_nom": [Fraction(1, 2), Fraction(1, 2)], "mu": [Fraction(1, 10), Fraction(1, 10)]},
     ]
     # BORN_LDLT, BORN_NON_PD, WEYL_ROBUST, WEYL_FRAGILE, MANDEL_WEYL_ROBUST, MANDEL_WEYL_FRAGILE
     C_soft = np.diag([100.0, 100.0, 100.0, 4.0, 4.0, 4.0])
@@ -641,8 +641,13 @@ def test_lean_binary_and_independent_verifier_differential_parity(tmp_path: Path
         ("false_primal_unstable", "PRIMAL_UNSTABLE\t2\t2\t-1/2\t1/2\t1/2\t1\t0\t0\t1\t0\t0\t1/2\t1/2"),
         ("false_interval_stable", "INTERVAL_STABLE\t2\t2\t-1/20\t1/10\t1\t0\t1/2\t1/2\t1\t0\t0\t1\t0\t0\t1/10\t1/10\t-1/10\t-1/10"),
         ("false_interval_unstable", "INTERVAL_UNSTABLE\t2\t2\t1/20\t1/10\t1\t1/2\t1/2\t1\t0\t0\t1\t0\t0\t1/10\t1/10\t1/2\t1/2"),
-        ("false_interval_frag_destab", "INTERVAL_FRAGILE_DESTAB\t2\t2\t-1/2\t1/10\t1\t1/2\t1/2\t1\t0\t0\t1\t0\t0\t1/10\t1/10\t1/2\t1/2"),
-        ("false_interval_frag_stab", "INTERVAL_FRAGILE_STAB\t2\t2\t1/2\t1/10\t1\t1/2\t1/2\t1\t0\t0\t1\t0\t0\t1/10\t1/10\t1/10\t1/10"),
+        ("false_interval_frag_destab", "INTERVAL_FRAGILE_DESTAB\t2\t2\t-1/2\t1/10\t1\t1/2\t1/2\t1\t0\t0\t1\t0\t0\t1/10\t1/10\t0\t0\t1/2\t1/2"),
+        ("false_interval_frag_stab", "INTERVAL_FRAGILE_STAB\t2\t2\t1/2\t1/10\t1\t1/2\t1/2\t1\t0\t0\t1\t0\t0\t1/10\t1/10\t1/2\t1/2\t1/10\t1/10"),
+        # 폭 0 상자 전복 불가능 반례 (B3 회귀 테스트: 명목 상태가 반대이므로 양면 체커가 원천 거부해야 함)
+        ("zero_width_frag_destab_impossible", "INTERVAL_FRAGILE_DESTAB\t1\t1\t1\t0\t0\t1\t1\t0\t0\t0\t1"),
+        ("zero_width_frag_stab_impossible", "INTERVAL_FRAGILE_STAB\t1\t1\t0\t0\t0\t1\t1\t1\t0\t1\t1"),
+        ("legacy_onesided_frag_destab_rejected", "INTERVAL_FRAGILE_DESTAB\t1\t1\t1\t0\t0\t1\t1\t0\t0\t1"),
+        ("legacy_onesided_frag_stab_rejected", "INTERVAL_FRAGILE_STAB\t1\t1\t0\t0\t0\t1\t1\t1\t0\t1"),
         ("false_born_ldlt_neg_d", "BORN_LDLT\t2\t1\t0\t0\t-1\t1\t0\t0\t1\t1\t-1"),
         ("false_born_non_pd_pos_q", "BORN_NON_PD\t2\t2\t0\t0\t2\t1\t0"),
         ("false_weyl_robust_delta_gt_lam0", "WEYL_ROBUST\t2\t1\t2\t5\t0\t0\t5\t1\t0\t0\t1\t4\t4"),
@@ -660,11 +665,11 @@ def test_lean_binary_and_independent_verifier_differential_parity(tmp_path: Path
 
 
 def test_lean_kernel_axioms_and_zero_forbidden_keywords():
-    """Lean 4 커널 및 Main.lean 정적 금지 키워드 0건 및 51개 핵심 정리 `#print axioms` 표준 공리 전용 기계 검증."""
+    """Lean 4 커널 및 Main.lean 정적 금지 키워드 0건 및 53개 핵심 정리 `#print axioms` 표준 공리 전용 기계 검증."""
     import reproduce_all as ra
 
     lean_root = Path(__file__).resolve().parent.parent / "lean"
-    lean_files = list(lean_root.rglob("*.lean"))
+    lean_files = [lf for lf in lean_root.rglob("*.lean") if ".lake" not in lf.parts]
     assert len(lean_files) >= 8
     strict_re = re.compile(
         r"\b(sorry|axiom|admit|implemented_by|extern|unsafe|partial|opaque|native_decide|csimp)\b"
@@ -684,7 +689,7 @@ def test_lean_kernel_axioms_and_zero_forbidden_keywords():
     assert ax["lean_available"]
     assert ax["all_standard_axioms_only"]
     assert ax["zero_sorry_ax"]
-    assert ax["n_theorems_checked"] == ax["n_theorems_expected"] == 51
+    assert ax["n_theorems_checked"] == ax["n_theorems_expected"] == 53
     assert ax["missing_theorems"] == []
     assert ax["non_standard_axioms"] == {}
 
@@ -752,3 +757,24 @@ def test_reproduce_all_fail_closed_and_paper_consistency(tmp_path: Path, monkeyp
         ):
             assert f"{num:,}" in en_text, f"영문 논문에 {num:,} 수치 누락"
             assert f"{num:,}" in ko_text, f"한국어 요약서에 {num:,} 수치 누락"
+
+    # 3) TeX 미이스케이프 숫자% 차단(M9 회귀 방지) 및 매니페스트 dotfile/OS-종속 바이너리 차단(B5 회귀 방지)
+    tex_path = root / "paper" / "certmat_paper.tex"
+    if tex_path.exists():
+        tex_text = tex_path.read_text(encoding="utf-8")
+        for lineno, line in enumerate(tex_text.splitlines(), 1):
+            if line.lstrip().startswith("%"):
+                continue
+            bad_pct = re.search(r"(?<!\\)[0-9]%", line)
+            assert bad_pct is None, f"certmat_paper.tex:{lineno} 에 이스케이프되지 않은 숫자% 발견: {line}"
+        assert "927,417" in tex_text
+        assert "33.27" in tex_text
+        assert "44.68" in tex_text
+
+    # 실제 저장소 기준 _expected_manifest_targets()에 dotfile / .olean / .exe 가 없어야 함
+    monkeypatch.undo()
+    real_targets = [str(p.relative_to(root)).replace("\\", "/") for p in ra._expected_manifest_targets()]
+    assert not any(Path(rel).name.startswith(".") for rel in real_targets), "매니페스트에 dotfile 포함 금지"
+    assert not any(rel.endswith((".olean", ".exe")) for rel in real_targets), "매니페스트에 OS 종속 빌드 산출물 포함 금지"
+    assert "paper/certmat_paper.tex" in real_targets
+    assert "paper/references.bib" in real_targets

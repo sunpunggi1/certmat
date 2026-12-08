@@ -230,64 +230,81 @@ theorem checkIntervalUnstableFromNominal_sound {m E : Nat} {c : Fin m → Fin E 
   rcases h with ⟨⟨⟨⟨hnorm, _⟩, _⟩, _⟩, hint⟩
   exact ⟨checkNormalizedComps_sound hnorm, checkIntervalUnstable_sound hint⟩
 
-/-- 명목 에너지·가중치·반경으로부터 구간 내부 불안정화 취약점(Fragile) 존재를 검증하는 체커 -/
+/-- 명목 에너지·가중치·반경으로부터 양면 안정→불안정 전복(명목 안정 μ_nom + 극점 불안정 λ)을 검증하는 체커 -/
 def checkIntervalFragileDestabFromNominal {m E : Nat} (c : Fin m → Fin E → Q) (cx : Fin E → Q)
-    (en : Fin m → Q) (ex : Q) (w : Fin m → Q) (wx eps : Q) (lam : Fin m → Q) : Bool :=
+    (en : Fin m → Q) (ex : Q) (w : Fin m → Q) (wx eps : Q)
+    (mu_nom : Fin E → Q) (lam : Fin m → Q) : Bool :=
   checkNormalizedComps c cx &&
   ble 0 eps &&
   ble 0 wx &&
   allFin (fun i => ble 0 (w i)) &&
+  checkDualStable c cx en ex 0 mu_nom &&
   checkPrimalUnstable c cx (fun i => en i - eps * w i) (ex + eps * wx) lam
 
 theorem checkIntervalFragileDestabFromNominal_sound {m E : Nat} {c : Fin m → Fin E → Q} {cx : Fin E → Q}
-    {en : Fin m → Q} {ex : Q} {w : Fin m → Q} {wx eps : Q} {lam : Fin m → Q}
-    (h : checkIntervalFragileDestabFromNominal c cx en ex w wx eps lam = true) :
+    {en : Fin m → Q} {ex : Q} {w : Fin m → Q} {wx eps : Q}
+    {mu_nom : Fin E → Q} {lam : Fin m → Q}
+    (h : checkIntervalFragileDestabFromNominal c cx en ex w wx eps mu_nom lam = true) :
     NormalizedComps c cx ∧
-    (∃ enTrue exTrue,
+    (∃ enS exS,
       InEnergyBox (fun i => en i - eps * w i) (fun i => en i + eps * w i)
-                  (ex - eps * wx) (ex + eps * wx) enTrue exTrue ∧
+                  (ex - eps * wx) (ex + eps * wx) enS exS ∧
+      ∀ lam', ValidDecomp c cx lam' → exS ≤q sumFin (fun i => lam' i * enS i)) ∧
+    (∃ enU exU,
+      InEnergyBox (fun i => en i - eps * w i) (fun i => en i + eps * w i)
+                  (ex - eps * wx) (ex + eps * wx) enU exU ∧
       ValidDecomp c cx lam ∧
-      sumFin (fun i => lam i * enTrue i) <q exTrue) := by
+      sumFin (fun i => lam i * enU i) <q exU) := by
   unfold checkIntervalFragileDestabFromNominal at h
-  rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
-  rcases h with ⟨⟨⟨⟨hnorm, heps⟩, hwx⟩, hw⟩, hprim⟩
+  rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
+  rcases h with ⟨⟨⟨⟨⟨hnorm, heps⟩, hwx⟩, hw⟩, hnom⟩, hprim⟩
   rw [allFin_iff] at hw
   exact ⟨
     checkNormalizedComps_sound hnorm,
-    interval_fragile_destab_witness
+    interval_fragile_destab_flip_witness
       ((ble_iff _ _).mp heps)
       ((ble_iff _ _).mp hwx)
       (fun i => (ble_iff _ _).mp (hw i))
+      (checkDualStable_sound hnom).2
       (checkPrimalUnstable_sound hprim)
   ⟩
 
-/-- 명목 에너지·가중치·반경으로부터 구간 내부 안정화 취약점(명목 불안정 Fragile) 존재를 검증하는 체커 -/
+/-- 명목 에너지·가중치·반경으로부터 양면 불안정→안정 전복(명목 불안정 λ_nom + 극점 안정 μ)을 검증하는 체커 -/
 def checkIntervalFragileStabFromNominal {m E : Nat} (c : Fin m → Fin E → Q) (cx : Fin E → Q)
-    (en : Fin m → Q) (ex : Q) (w : Fin m → Q) (wx eps : Q) (mu : Fin E → Q) : Bool :=
+    (en : Fin m → Q) (ex : Q) (w : Fin m → Q) (wx eps : Q)
+    (lam_nom : Fin m → Q) (mu : Fin E → Q) : Bool :=
   checkNormalizedComps c cx &&
   ble 0 eps &&
   ble 0 wx &&
   allFin (fun i => ble 0 (w i)) &&
+  checkPrimalUnstable c cx en ex lam_nom &&
   checkDualStable c cx (fun i => en i + eps * w i) (ex - eps * wx) 0 mu
 
 theorem checkIntervalFragileStabFromNominal_sound {m E : Nat} {c : Fin m → Fin E → Q} {cx : Fin E → Q}
-    {en : Fin m → Q} {ex : Q} {w : Fin m → Q} {wx eps : Q} {mu : Fin E → Q}
-    (h : checkIntervalFragileStabFromNominal c cx en ex w wx eps mu = true) :
+    {en : Fin m → Q} {ex : Q} {w : Fin m → Q} {wx eps : Q}
+    {lam_nom : Fin m → Q} {mu : Fin E → Q}
+    (h : checkIntervalFragileStabFromNominal c cx en ex w wx eps lam_nom mu = true) :
     NormalizedComps c cx ∧
-    (∃ enTrue exTrue,
+    (∃ enU exU,
       InEnergyBox (fun i => en i - eps * w i) (fun i => en i + eps * w i)
-                  (ex - eps * wx) (ex + eps * wx) enTrue exTrue ∧
-      ∀ lam, ValidDecomp c cx lam → exTrue ≤q sumFin (fun i => lam i * enTrue i)) := by
+                  (ex - eps * wx) (ex + eps * wx) enU exU ∧
+      ValidDecomp c cx lam_nom ∧
+      sumFin (fun i => lam_nom i * enU i) <q exU) ∧
+    (∃ enS exS,
+      InEnergyBox (fun i => en i - eps * w i) (fun i => en i + eps * w i)
+                  (ex - eps * wx) (ex + eps * wx) enS exS ∧
+      ∀ lam', ValidDecomp c cx lam' → exS ≤q sumFin (fun i => lam' i * enS i)) := by
   unfold checkIntervalFragileStabFromNominal at h
-  rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
-  rcases h with ⟨⟨⟨⟨hnorm, heps⟩, hwx⟩, hw⟩, hdual⟩
+  rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
+  rcases h with ⟨⟨⟨⟨⟨hnorm, heps⟩, hwx⟩, hw⟩, hnom⟩, hdual⟩
   rw [allFin_iff] at hw
   exact ⟨
     checkNormalizedComps_sound hnorm,
-    interval_fragile_stab_witness
+    interval_fragile_stab_flip_witness
       ((ble_iff _ _).mp heps)
       ((ble_iff _ _).mp hwx)
       (fun i => (ble_iff _ _).mp (hw i))
+      (checkPrimalUnstable_sound hnom)
       (checkDualStable_sound hdual).2
   ⟩
 

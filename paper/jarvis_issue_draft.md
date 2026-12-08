@@ -17,7 +17,7 @@ Thank you very much for maintaining JARVIS-DFT and `jarvis-tools`. While perform
 
 ### 2. Summary of Observed Discrepancy
 - Across all `93,902` entries, the median published `ehull` is **`1.7189 eV/atom`**, with **`73,558` entries (`78.33%`)** showing `ehull > 0.5 eV/atom` and **`63,386` entries (`67.50%`)** showing `ehull > 1.0 eV/atom`.
-- Even among the **`25,908`** compounds that lie on the exact OptB88vdW convex hull reconstructed from `formation_energy_peratom` (and identically from raw `optb88vdw_total_energy`, median agreement `0.005 meV/atom`), **`16,898` (`65.22%`)** have published `ehull > 1.0 eV/atom` (median `1.6118 eV/atom`).
+- Even among the **`25,908`** compounds that lie on the exact OptB88vdW convex hull reconstructed from `formation_energy_peratom` (agreeing with a hull built from raw `optb88vdw_total_energy` to `0.005 meV/atom` median across a 1,000-phase stratified sample; p95 `2.877 meV/atom`, max `417.4 meV/atom`), **`16,898` (`65.22%`)** have published `ehull > 1.0 eV/atom` (median `1.6118 eV/atom`).
 - By contrast, single-element entries ($N_{\text{fu}} = 1$, `n = 915`) are unaffected and have a median published `ehull` of **`0.0317 eV/atom`**.
 - On all **`92,955`** multinary entries ($N_{\text{fu}} > 1$), the formula
   $$\hat{e}_{\text{bug}} = \frac{\texttt{optb88vdw\_total\_energy}}{N_{\text{fu}}} - \sum_{e} x_e E^{\text{min,elem}}_{\text{optB88}}(e)$$
@@ -27,7 +27,7 @@ Thank you very much for maintaining JARVIS-DFT and `jarvis-tools`. While perform
 | :--- | ---: | ---: | ---: |
 | **Double-division hypothesis (`optb88vdw_total_energy / N_fu - E_elem`)** | **`0.00677 eV/atom`** | **`66.69%`** | **`84.72%`** |
 | Negative control 1 (no extra `1 / N_fu` division) | `2.60472 eV/atom` | `0.18%` | `0.95%` |
-| Negative control 2 (permuted elemental references) | `2.10779 eV/atom` | `0.22%` | `1.20%` |
+| Negative control 2 (random-sampled elemental references) | `2.10779 eV/atom` | `0.22%` | `1.20%` |
 
 ### 3. Representative Stable Ground-State Examples (`abs_diff = 0.00000 eV`)
 All five compounds below have negative `formation_energy_peratom`, sit strictly on the reconstructed OptB88vdW convex hull with `27-146 meV/atom` stability margin, yet report `ehull > 1.1 eV/atom` in `jdft_3d-9-24-2025.json`:

@@ -502,9 +502,14 @@ def run_stage_jarvis_elastic(workers: int) -> Dict[str, Any]:
 
     valid_items: List[Tuple[str, str, List[List[float]], Optional[int]]] = []
     malformed_ids: List[str] = []
+    n_absent_or_empty = 0
     for d in jdata:
         et = d.get("elastic_tensor")
-        if not isinstance(et, list) or len(et) == 0:
+        if et is None or et == "na" or (isinstance(et, list) and len(et) == 0):
+            n_absent_or_empty += 1
+            continue
+        if not isinstance(et, list):
+            malformed_ids.append(d["jid"])
             continue
         try:
             arr = np.asarray(et, dtype=np.float64)
@@ -613,6 +618,7 @@ def run_stage_jarvis_elastic(workers: int) -> Dict[str, Any]:
         "elapsed_sec": round(time.time() - t0, 2),
         "n_valid_6x6": n,
         "n_malformed_skipped": len(malformed_ids),
+        "n_absent_or_empty_tensor_entries": n_absent_or_empty,
         "malformed_sample_ids": malformed_ids[:20],
         "n_exact_verified": sum(1 for r in rows if r["ok"]),
         "born_pd_count": len(pd_rows),
@@ -647,6 +653,8 @@ def run_stage_jarvis_elastic(workers: int) -> Dict[str, Any]:
             "voigt_zero_gt_1gpa": sum(1 for r in rows if r["zviol"] > 1.0),
             "voigt_zero_gt_5gpa": sum(1 for r in rows if r["zviol"] > 5.0),
             "voigt_any_gt_1gpa": sum(1 for r in rows if r["vviol"] > 1.0),
+            "pure_crystal_sym_gt_1gpa": sum(1 for r in rows if max(r["zviol"], r["eviol"]) > 1.0),
+            "asym_only_gt_1gpa": sum(1 for r in rows if r["vviol"] > 1.0 and max(r["zviol"], r["eviol"]) <= 1.0),
             "voigt_any_gt_5gpa": sum(1 for r in rows if r["vviol"] > 5.0),
             "voigt_any_gt_10gpa": sum(1 for r in rows if r["vviol"] > 10.0),
             "voigt_fixed_std_gt_1gpa": sum(1 for r in rows if r["vviol_std"] > 1.0),
@@ -691,8 +699,9 @@ def run_stage_jarvis_elastic(workers: int) -> Dict[str, Any]:
     }
 
     out_path = RESULTS_DIR / "jarvis_elastic_summary.json"
-    with open(out_path, "w", encoding="utf-8") as f:
+    with open(out_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(summary, f, indent=2, ensure_ascii=False)
+        f.write("\n")
     print(
         f"[Stage 1 완료] PD={len(pd_rows):,}/{n:,} ({summary['born_pd_pct']:.2f}%), "
         f"Voigt 5GPa={r5:,}, Mandel 5GPa={mr5:,}, "
@@ -764,20 +773,28 @@ def run_stage_jarvis_phase(workers: int) -> Dict[str, Any]:
     # 알고리즘적 대표 사례 선정 (CertMat 명목 안정 다원계 중 공개 ehull > 1.0 eV 이면서 공식 잔차 최소 상위 5건)
     stable_bug_candidates: List[Tuple[float, Dict[str, Any]]] = []
     elem_ehulls: List[float] = []
+    n_multinary_total_finite = 0
+    n_multinary_gt1 = 0
 
     for d in jdata:
         o88 = d.get("optb88vdw_total_energy")
         eh = d.get("ehull")
-        if not (isinstance(o88, (int, float)) and isinstance(eh, (int, float)) and math.isfinite(o88) and math.isfinite(eh)):
+        if not (isinstance(eh, (int, float)) and math.isfinite(eh)):
             continue
         try:
             cnt = parse_formula_counts(d["formula"])
         except Exception:
             continue
-        n_fu = float(sum(cnt.values()))
         if len(cnt) == 1:
             elem_ehulls.append(float(eh))
-        elif n_fu > 1.0 and all(el in elem_o88 for el in cnt):
+            continue
+        n_multinary_total_finite += 1
+        if float(eh) > 1.0:
+            n_multinary_gt1 += 1
+        if not (isinstance(o88, (int, float)) and math.isfinite(o88)):
+            continue
+        n_fu = float(sum(cnt.values()))
+        if n_fu > 1.0 and all(el in elem_o88 for el in cnt):
             e_elem = sum((float(c) / n_fu) * elem_o88[el] for el, c in cnt.items())
             e_rand = sum((float(c) / n_fu) * rand_elem_o88[el] for el, c in cnt.items())
             pred_bug = (o88 / n_fu) - e_elem
@@ -863,6 +880,12 @@ def run_stage_jarvis_phase(workers: int) -> Dict[str, Any]:
         "gt_1_0ev_subset_median_ev": float(np.median(gt1_pub_ehulls)) if len(gt1_pub_ehulls) else 0.0,
         "elemental_nfu1_count": len(elem_ehulls),
         "elemental_nfu1_median_ehull_ev": float(np.median(elem_ehulls)) if elem_ehulls else 0.0,
+        "elemental_gt_1_0ev_count": int(sum(1 for v in elem_ehulls if v > 1.0)),
+        "multinary_total_finite_ehull": int(n_multinary_total_finite),
+        "multinary_excluded_missing_unary_ref": int(n_multinary_total_finite - len(bug_arr)),
+        "multinary_gt_1_0ev_count": int(n_multinary_gt1),
+        "multinary_within_0_01ev_count": int((bug_arr < 0.01).sum()),
+        "multinary_within_0_05ev_count": int((bug_arr < 0.05).sum()),
         "certmat_nom_stable_published_ehull": {
             "count": int(len(stable_pub_ehulls)),
             "median_ev": float(np.median(stable_pub_ehulls)) if len(stable_pub_ehulls) else 0.0,
@@ -924,8 +947,9 @@ def run_stage_jarvis_phase(workers: int) -> Dict[str, Any]:
     }
 
     out_path = RESULTS_DIR / "jarvis_phase_summary.json"
-    with open(out_path, "w", encoding="utf-8") as f:
+    with open(out_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(summary, f, indent=2, ensure_ascii=False)
+        f.write("\n")
     print(
         f"[Stage 2 완료] n={summary['n_total']:,}, 명목안정={summary['n_nom_stable']:,}, "
         f"Lean TSV={lean_chk.get('passed')}/{lean_chk.get('total')}, "
@@ -937,6 +961,93 @@ def run_stage_jarvis_phase(workers: int) -> Dict[str, Any]:
 # ---------------------------------------------------------------------------
 # Stage 3: Matbench Discovery WBM 256,963개 전수 감사
 # ---------------------------------------------------------------------------
+def _wbm_nominal_regime_worker(
+    args: Tuple[List[PhaseEntry], List[PhaseEntry], bool]
+) -> List[Tuple[str, bool, bool, bool]]:
+    """주어진 WBM 경쟁 풀에서 후보 청크의 명목 불안정 여부, 최적 단일 동질이상 여부,
+    동일 조성 더 낮은 동질이상 존재 여부를 정확 유리수 LP로 판별한다."""
+    _set_below_normal_priority()
+    candidates, pool, add_elem = args
+    idx = PhaseDiagramIndex(pool, add_elemental_refs=add_elem, prune_polymorphs=True)
+    by_ck: Dict[Tuple[Tuple[str, Fraction], ...], List[Tuple[Fraction, str]]] = {}
+    for p in pool:
+        by_ck.setdefault(p.comp_key, []).append((p.energy_per_atom, p.material_id))
+    for k in by_ck:
+        by_ck[k].sort()
+
+    from certmat.exact_lp import solve_hull_primal_dual_exact
+
+    out: List[Tuple[str, bool, bool, bool]] = []
+    for cand in candidates:
+        grp = by_ck.get(cand.comp_key, [])
+        has_lower_poly = any((e < cand.energy_per_atom and mid != cand.material_id) for e, mid in grp[:2])
+        competing = idx.get_competing_phases(cand)
+        if not competing:
+            out.append((cand.material_id, False, False, has_lower_poly))
+            continue
+        elems = sorted(cand.elements)
+        cx = [cand.comp[e] for e in elems]
+        C_mat = [[p.comp.get(e, Fraction(0)) for e in elems] for p in competing]
+        E_vec = [p.energy_per_atom for p in competing]
+        try:
+            nom = solve_hull_primal_dual_exact(C_mat, cx, E_vec, cand.energy_per_atom)
+            is_unstable = nom.stability_margin < 0
+            supp_idx = [i for i, l in enumerate(nom.lam) if l > 0]
+            opt_same_poly = (
+                is_unstable
+                and len(supp_idx) == 1
+                and competing[supp_idx[0]].comp_key == cand.comp_key
+            )
+            out.append((cand.material_id, is_unstable, opt_same_poly, has_lower_poly))
+        except ValueError:
+            out.append((cand.material_id, False, False, has_lower_poly))
+    return out
+
+
+def _compute_wbm_four_regimes(
+    phases: List[PhaseEntry],
+    mp_ehull_map: Dict[str, float],
+    uniq_proto_map: Dict[str, bool],
+    workers: int,
+) -> Dict[str, Any]:
+    """WBM 4-조건 경쟁 풀 분해(전체+원소참조 / 순수 WBM / 프로토타입 재구축+원소참조 / 순수 프로토타입)를 산출한다."""
+    mp_stable_all = [p for p in phases if mp_ehull_map.get(p.material_id, 999.0) <= 0.0]
+    proto_pool = [p for p in phases if uniq_proto_map.get(p.material_id, False)]
+    mp_stable_proto = [p for p in proto_pool if mp_ehull_map.get(p.material_id, 999.0) <= 0.0]
+
+    def _eval(cands: List[PhaseEntry], pool: List[PhaseEntry], add_elem: bool) -> Dict[str, Any]:
+        chunk_sz = max(1, (len(cands) + workers - 1) // workers)
+        tasks = [(cands[i : i + chunk_sz], pool, add_elem) for i in range(0, len(cands), chunk_sz)]
+        res_all: List[Tuple[str, bool, bool, bool]] = []
+        with ProcessPoolExecutor(max_workers=workers) as ex:
+            for ch in ex.map(_wbm_nominal_regime_worker, tasks):
+                res_all.extend(ch)
+        n_tot = len(res_all)
+        n_unstab = sum(1 for _, u, _, _ in res_all if u)
+        n_opt_poly = sum(1 for _, u, op, _ in res_all if u and op)
+        n_opt_cross = n_unstab - n_opt_poly
+        n_has_lower_poly = sum(1 for _, _, _, lp in res_all if lp)
+        return {
+            "n_candidates": n_tot,
+            "n_pool": len(pool),
+            "add_elemental_refs": add_elem,
+            "strictly_unstable": n_unstab,
+            "strictly_unstable_pct": round(100.0 * n_unstab / n_tot, 4) if n_tot else 0.0,
+            "optimal_decomp_single_same_polymorph": n_opt_poly,
+            "optimal_decomp_single_same_polymorph_pct_of_unstable": round(100.0 * n_opt_poly / n_unstab, 4) if n_unstab else 0.0,
+            "optimal_decomp_cross_composition": n_opt_cross,
+            "optimal_decomp_cross_composition_pct_of_unstable": round(100.0 * n_opt_cross / n_unstab, 4) if n_unstab else 0.0,
+            "candidates_with_strictly_lower_same_comp_polymorph": n_has_lower_poly,
+        }
+
+    return {
+        "full_wbm_plus_elem_refs": _eval(mp_stable_all, phases, True),
+        "pure_wbm_competitors_only": _eval(mp_stable_all, phases, False),
+        "proto_rebuilt_hull_plus_elem_refs": _eval(mp_stable_proto, proto_pool, True),
+        "proto_rebuilt_hull_pure_wbm_only": _eval(mp_stable_proto, proto_pool, False),
+    }
+
+
 def run_stage_wbm_phase(workers: int) -> Dict[str, Any]:
     print("\n================ [Stage 3] Matbench Discovery WBM 전수 감사 ================")
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -1000,6 +1111,7 @@ def run_stage_wbm_phase(workers: int) -> Dict[str, Any]:
     indep_chk = verify_tsv_independent(tsv_path)
     lean_chk = verify_tsv_with_lean(tsv_path)
 
+    four_regimes = _compute_wbm_four_regimes(phases, mp_ehull_map, uniq_proto_map, workers=workers)
     summary = _summarize_phase_rows(rows, "Matbench-Discovery-WBM (256,963)", elapsed, index_meta=index_meta, n_dropped_parse=n_dropped)
     summary["unique_prototype_count"] = len(uniq_rows)
     summary["mp2020_reported_stable_subset"] = {
@@ -1014,6 +1126,9 @@ def run_stage_wbm_phase(workers: int) -> Dict[str, Any]:
         "unstable_by_cross_composition_decomp_pct_of_unstable": (
             100.0 * mp_intra_unstab_cross / len(mp_intra_unstab_rows) if mp_intra_unstab_rows else 0.0
         ),
+        "candidates_with_strictly_lower_same_comp_polymorph": (
+            four_regimes["full_wbm_plus_elem_refs"]["candidates_with_strictly_lower_same_comp_polymorph"]
+        ),
         "unique_prototype_mp2020_stable_count": len(mp_stable_uniq),
         "unique_prototype_already_unstable": len(mp_uniq_unstab),
         "unique_prototype_already_unstable_pct": (
@@ -1025,6 +1140,7 @@ def run_stage_wbm_phase(workers: int) -> Dict[str, Any]:
         "not_robust_25mev_pct": 100.0 * mp_stable_frag25 / len(mp_stable_rows) if mp_stable_rows else 0.0,
         "not_robust_hetero_on_wbm_intracatalog": mp_stable_frag_het,
         "not_robust_hetero_pct": 100.0 * mp_stable_frag_het / len(mp_stable_rows) if mp_stable_rows else 0.0,
+        "four_regime_competitor_pool_decomposition": four_regimes,
     }
     summary["theorem2_mp2020_correction_decomposition"] = mp2020_decomp
     summary["certificate_verification"] = {
@@ -1036,8 +1152,9 @@ def run_stage_wbm_phase(workers: int) -> Dict[str, Any]:
     }
 
     out_path = RESULTS_DIR / "wbm_phase_summary.json"
-    with open(out_path, "w", encoding="utf-8") as f:
+    with open(out_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(summary, f, indent=2, ensure_ascii=False)
+        f.write("\n")
     print(
         f"[Stage 3 완료] n={summary['n_total']:,}, 명목안정={summary['n_nom_stable']:,}, "
         f"MP2020안정중 내부불안정={len(mp_intra_unstab_rows):,} "
@@ -1322,6 +1439,16 @@ def run_stage_gnome_crossval(workers: int) -> Dict[str, Any]:
         "external_proxy_validation_decomp_energy": ext_default,
         "external_proxy_validation_mp": ext_mp,
         "external_proxy_validation_mp_oqmd": ext_mpoqmd,
+        "population_dedup_summary": {
+            "gnome_pbe_rows": len(pbe_map),
+            "gnome_r2scan_rows": len(r2_map),
+            "gnome_shared_ids": len(matched_pbe_phases),
+            "gnome_union_distinct_ids": len(pbe_map) + len(r2_map) - len(matched_pbe_phases),
+            "jarvis_phase_rows": 93902,
+            "wbm_phase_rows": 256963,
+            "four_db_phase_rows_sum": 93902 + 256963 + len(pbe_map) + len(r2_map),
+            "four_db_distinct_material_records_upper_bound": 93902 + 256963 + (len(pbe_map) + len(r2_map) - len(matched_pbe_phases)),
+        },
         "certificate_verification": {
             "matched_pbe": {
                 "tsv_file": tsv_pbe.name,
@@ -1341,8 +1468,9 @@ def run_stage_gnome_crossval(workers: int) -> Dict[str, Any]:
     }
 
     out_path = RESULTS_DIR / "gnome_crossval_summary.json"
-    with open(out_path, "w", encoding="utf-8") as f:
+    with open(out_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(summary, f, indent=2, ensure_ascii=False)
+        f.write("\n")
     print(
         f"[Stage 4 완료] Matched={len(matched_pbe_phases):,}, "
         f"Exact-117k AUC(unif/het)={a2a_validation['roc_auc_eps_unif_for_flip_gt0']['auc']}/{a2a_validation['roc_auc_hetero_scale_for_flip_gt0']['auc']}, "

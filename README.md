@@ -2,14 +2,14 @@
 
 [![ChemRxiv](https://img.shields.io/badge/ChemRxiv-10.26434%2Fchemrxiv.15012737%2Fv1-B91C1C.svg)](https://doi.org/10.26434/chemrxiv.15012737/v1)
 [![Lean 4](https://img.shields.io/badge/Lean_4-v4.16.0_(0_sorry)-059669.svg)](lean/)
-[![Theorems](https://img.shields.io/badge/Mechanized_Theorems-51%2F51_Standard_Axioms-2563EB.svg)](results/lean_verification_report.json)
+[![Theorems](https://img.shields.io/badge/Mechanized_Theorems-53%2F53_Standard_Axioms-2563EB.svg)](results/lean_verification_report.json)
 [![Certificates](https://img.shields.io/badge/Lean_Verified_TSVs-95%2C348%2F95%2C348-7C3AED.svg)](results/)
 [![Tests](https://img.shields.io/badge/Pytest-15%2F15_Passed-16A34A.svg)](tests/test_certmat.py)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F59E0B.svg)](LICENSE)
 
-**CertMat** is an exact rational ($\mathbb{Q}$) certificate generator and machine-checked **Lean 4** formal verification kernel (`leanprover/lean4:v4.16.0`, zero Mathlib dependencies, zero `sorry` or non-standard axioms across **51 core theorems**) for auditing worst-case **thermodynamic phase stability** (convex hull) and **mechanical Born elastic stability** ($C \succ 0$) under DFT and MLIP prediction uncertainties.
+**CertMat** is an exact rational ($\mathbb{Q}$) certificate generator and machine-checked **Lean 4** formal verification kernel (`leanprover/lean4:v4.16.0`, zero Mathlib dependencies, zero `sorry` or non-standard axioms across **53 designated core theorems**) for auditing worst-case **thermodynamic phase stability** (convex hull) and **mechanical Born elastic stability** ($C \succ 0$) under DFT and MLIP prediction uncertainties.
 
-Across **1,312,869 stability evaluations** spanning four public materials databases—**Google DeepMind GNoME** (PBE + r2SCAN), **NIST JARVIS-DFT 3D** (phase + 6x6 elastic), and **Matbench Discovery WBM**—CertMat decouples untrusted floating-point search from a self-contained Lean 4 Trusted Computing Base (TCB) and cross-verifies **95,348 / 95,348** serialized rational certificates with zero failures.
+Across **1,312,869 stability evaluations** ($\le$ **927,417** distinct material IDs across four public materials databases: **Google DeepMind GNoME** PBE + r2SCAN, **NIST JARVIS-DFT 3D** phase + 6x6 elastic, and **Matbench Discovery WBM**)—CertMat decouples untrusted floating-point search from a self-contained Lean 4 Trusted Computing Base (TCB) and cross-verifies **95,348 / 95,348** serialized rational certificates (including two-sided `INTERVAL_FRAGILE` flip witnesses) with zero failures.
 
 ![CertMat Verification Architecture](paper/figures/fig5_certmat_architecture.png)
 
@@ -22,8 +22,8 @@ Across **1,312,869 stability evaluations** spanning four public materials databa
 | **GNoME Matched PBE vs. r2SCAN** | 117,043 x 2 | **Theorem 2 validated**: correlated elemental shifts explain $R^2 = 73.51\%$ of discrepancy variance (MAE $78.90 \to 30.96$ meV/atom). Exact-LP Fragile flags separate real r2SCAN flips with **24.65x relative risk** (`0.46%` vs. `11.36%`, ROC-AUC `0.8948`; external `Decomp Energy` proxy **5.10x** RR, `96.40%` recall). |
 | **GNoME PBE / r2SCAN Full** | 554,054 / 139,541 | **12,461 (2.99%)** PBE and **4,552 (3.45%)** r2SCAN nominally stable phases exhibit heterogeneous **Phase Switching** (59 / 27 critical Robust-to-Fragile reversals, up to `34.48%` / `50.52%` scale overestimation). |
 | **NIST JARVIS-DFT 3D Phase** | 93,902 | **76.06%** of 25,908 ground states are fragile under heterogeneous intervals (`69.76%` at 25 meV; `75.36%` under $\sigma_{\text{elem}}=0$ ablation). **Upstream Data Integrity Discovery:** `63,386` entries in `jdft_3d-9-24-2025.json` have `ehull > 1.0 eV/atom` consistent with dividing per-atom `optb88vdw_total_energy` a second time by $N_{\text{fu}}$ (median residual `0.00677 eV` vs. `2.605` / `2.108 eV` negative controls). |
-| **NIST JARVIS-DFT 3D Elastic** | 34,323 tensors | **11,481 (33.45%)** fail exact Born stability with Lean-verified rational strain counterexamples. Among 22,842 Born-PD crystals, **1,517 (6.64%)** are fragile under 5 GPa SO(3)-invariant Mandel perturbations (`2,643 / 11.57%` Voigt), with bidirectional Lean certificates (`MANDEL_WEYL_ROBUST` + `MANDEL_WEYL_FRAGILE`). **8.17%** (`2,805`) violate crystal-system symmetry even allowing VASP axis permutations. |
-| **Matbench Discovery WBM** | 256,963 | **19,894 of 42,688 (46.60%)** static-MP2020-stable candidates collapse to strictly unstable under intra-WBM competition alone (`62.19%` same-composition polymorphs, `37.81%` cross-composition; `40.80%` after prototype deduplication). |
+| **NIST JARVIS-DFT 3D Elastic** | 34,323 tensors | **11,481 (33.45%)** fail exact Born stability with Lean-verified rational strain counterexamples. Among 22,842 Born-PD crystals, **1,517 (6.64%)** are fragile under 5 GPa SO(3)-invariant Mandel perturbations (`2,643 / 11.57%` Voigt), with bidirectional Lean certificates (`MANDEL_WEYL_ROBUST` + `MANDEL_WEYL_FRAGILE`). **8.17%** (`2,805`: `2,797` pure crystal-system + `8` asymmetry-only) exceed 1 GPa even allowing VASP axis permutations. |
+| **Matbench Discovery WBM** | 256,963 | **19,894 of 42,688 (46.60%)** static-MP2020-stable candidates become strictly unstable on the full augmented WBM hull (`44.68%` pure WBM competitors only; `40.80%` prototype subset on full hull; **`33.27%`** on symmetrically rebuilt 215,488-prototype hull). |
 
 <p align="center">
   <img src="paper/figures/fig1_gnome_theorem2_and_crossval.png" width="49%" alt="GNoME Theorem 2 and Cross-Validation" />
@@ -36,10 +36,10 @@ Across **1,312,869 stability evaluations** spanning four public materials databa
 
 ---
 
-## Mechanized Lean 4 Kernel (51 Theorems, 0 `sorry`)
+## Mechanized Lean 4 Kernel (53 Core Theorems, 0 `sorry`)
 
 1. **Theorem 1 — Farkas Primal-Dual Soundness (`lean/CertMat/Farkas.lean`):** Non-negative decompositions $\lambda$ with $\sum_i \lambda_i E_i < E_x$ certify unconditional instability (`farkas_primal_unstable_excludes_dual`); chemical potentials $\mu$ with $\mu \cdot c_i \le E_i$, $E_x + \delta \le \mu \cdot c_x$, and enforced $\delta \ge 0$ certify universal stability (`checkDualStable_on_hull_sound`).
-2. **Theorem 2 — Elemental Reference-Shift Cancellation (`lean/CertMat/RefErrorCancel.lean`):** Correlated elemental shifts $\sum_e c_{ie}\delta\mu_e$ cancel identically along every composition-conserving decomposition (`ref_error_exact_cancellation`); only uncorrelated residuals $\eta_i$ can flip phase stability (`only_residual_error_flips_stability`).
+2. **Theorem 2 — Elemental Reference-Shift Cancellation (`lean/CertMat/RefErrorCancel.lean`):** Composition-linear elemental shifts $\sum_e c_{ie}\delta\mu_e$ cancel identically along every composition-conserving decomposition (`ref_error_exact_cancellation`); only non-linear residual differences $\eta_i$ can flip phase stability (`only_residual_error_flips_stability`).
 3. **Theorem 3 — Heterogeneous Interval Robustness & Phase Switching (`lean/CertMat/IntervalHull.lean`):** Worst-case corner certificates at $(U_x, L)$ and $(L_x, U)$ hold universally across the entire continuous uncertainty box (`interval_robust_stable_universal`, `interval_robust_unstable_universal`), paired with an exact Charnes-Cooper solver for $\varepsilon^*(x)$ and constructive `INTERVAL_FRAGILE_*` witnesses.
 4. **Theorem 4 — Born $LDL^T$ & Bidirectional Voigt / SO(3)-Invariant Mandel Weyl Bounds (`lean/CertMat/BornElastic.lean`):** Exact rational $LDL^T$ positive-definiteness (`born_pd_of_ldlt`), constructive strain counterexamples (`not_born_pd_of_witness`), and bidirectional pure-rational (no irrational $\sqrt{2}$) SO(3)-invariant Mandel/Kelvin Frobenius-Weyl robustness and constructive rank-1 fragility theorems (`weighted_shifted_ldlt_frob_robust_born`, `weighted_weyl_fragile_of_witness`).
 
@@ -48,8 +48,8 @@ Across **1,312,869 stability evaluations** spanning four public materials databa
 ## Quickstart & One-Click Verification
 
 ```powershell
-# 1. Verify all 4 datasets (SHA-256), Lean 4 build & 51 axioms,
-#    95,348 TSV certificates, 540 raw-DB binding checks, 15 pytest suites, and 53-file manifest:
+# 1. Verify all 4 datasets (SHA-256), Lean 4 build & 53 axioms,
+#    95,348 TSV certificates, 540 raw-DB binding checks, 15 pytest suites, and Git-tracked release manifest:
 .venv\Scripts\python.exe reproduce_all.py --verify-only
 
 # 2. Run unit, fuzzer, differential Lean-Python parity, and paper-consistency tests:
@@ -108,15 +108,13 @@ certmat/
 If you use **CertMat** in your research, please cite the ChemRxiv preprint:
 
 ```bibtex
-@article{choi2026certmat,
-  title     = {CertMat: Formally Certified Robust Phase and Elastic Stability Verification Across One Million Inorganic Crystals},
-  author    = {Choi, Hyungyu},
-  journal   = {ChemRxiv},
-  year      = {2026},
-  month     = nov,
-  doi       = {10.26434/chemrxiv.15012737/v1},
-  url       = {https://doi.org/10.26434/chemrxiv.15012737/v1},
-  note      = {Preprint}
+@misc{choi2026certmatv2,
+  title        = {CertMat: Formally Certified Robust Phase and Elastic Stability Verification Across Over One Million Inorganic Phase-Stability Evaluations},
+  author       = {Choi, Hyungyu},
+  year         = {2026},
+  month        = dec,
+  howpublished = {GitHub release v2.0.0 / ChemRxiv Version 2 (pending DOI; supersedes V1 DOI 10.26434/chemrxiv.15012737/v1)},
+  url          = {https://github.com/sunpunggi1/certmat}
 }
 ```
 

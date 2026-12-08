@@ -478,7 +478,7 @@
   "monotonicity_vs_gnome_de_all_violations_gt_0_5mev": 0,
   "certificate_verification": {
     "tsv_file": "certs_gnome_r2scan_sample.tsv",
-    "tsv_sha256": "c8f8eba824379b339f3ee9f2e800f84a4a48e352d0b4f692ca0cf5e3be2d9c62",
+    "tsv_sha256": "81a1dbd63d620aa5581cdae122ec44143c71163c03240d2887192794f9d39d86",
     "written": 5000,
     "independent_exact_check": {
       "tsv_path": "C:\\Users\\USER\\.gemini\\antigravity\\scratch\\certmat\\results\\certs_gnome_r2scan_sample.tsv",

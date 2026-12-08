@@ -608,7 +608,13 @@
         "predicted_per_atom_div_nfu_ehull": 1.1602,
         "abs_diff_ev": 0.0
       }
-    ]
+    ],
+    "elemental_gt_1_0ev_count": 50,
+    "multinary_total_finite_ehull": 92987,
+    "multinary_excluded_missing_unary_ref": 32,
+    "multinary_gt_1_0ev_count": 63336,
+    "multinary_within_0_01ev_count": 61990,
+    "multinary_within_0_05ev_count": 78751
   },
   "theorem2_reference_consistency_audit": {
     "n_checked_common_pool": 93902,
@@ -636,7 +642,7 @@
   },
   "certificate_verification": {
     "tsv_file": "certs_jarvis_phase_sample.tsv",
-    "tsv_sha256": "0ecd5adcb15f5281a0ef986a0d148663f49bba99305207d0d12f8c1e9b0047f6",
+    "tsv_sha256": "1e71d24964da2994728ab836c592d4883025e3b9fbc311ca0eb4949ae49dbd89",
     "written": 5000,
     "independent_exact_check": {
       "tsv_path": "C:\\Users\\USER\\.gemini\\antigravity\\scratch\\certmat\\results\\certs_jarvis_phase_sample.tsv",
