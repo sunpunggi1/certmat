@@ -1209,11 +1209,13 @@ def run_stage_gnome_crossval(workers: int) -> Dict[str, Any]:
     matched_meta: Dict[str, Dict[str, Any]] = {}
     comps_for_t2: List[Dict[str, float]] = []
     deltas_for_t2: List[float] = []
+    r2_ids: set[str] = set()
     n_r2_dropped = 0
 
     with open(DATA_DIR / "gnome_stable_materials_r2scan.csv", "r", encoding="utf-8") as f:
         for r in csv.DictReader(f):
             mid = r["MaterialId"]
+            r2_ids.add(mid)  # Count the whole r2SCAN file before filtering to shared IDs.
             if mid not in pbe_map:
                 continue
             r2_fe_str = r["Formation Energy Per Atom"]
@@ -1441,13 +1443,13 @@ def run_stage_gnome_crossval(workers: int) -> Dict[str, Any]:
         "external_proxy_validation_mp_oqmd": ext_mpoqmd,
         "population_dedup_summary": {
             "gnome_pbe_rows": len(pbe_map),
-            "gnome_r2scan_rows": len(r2_map),
+            "gnome_r2scan_rows": len(r2_ids),
             "gnome_shared_ids": len(matched_pbe_phases),
-            "gnome_union_distinct_ids": len(pbe_map) + len(r2_map) - len(matched_pbe_phases),
+            "gnome_union_distinct_ids": len(pbe_map) + len(r2_ids) - len(matched_pbe_phases),
             "jarvis_phase_rows": 93902,
             "wbm_phase_rows": 256963,
-            "four_db_phase_rows_sum": 93902 + 256963 + len(pbe_map) + len(r2_map),
-            "four_db_distinct_material_records_upper_bound": 93902 + 256963 + (len(pbe_map) + len(r2_map) - len(matched_pbe_phases)),
+            "four_db_phase_rows_sum": 93902 + 256963 + len(pbe_map) + len(r2_ids),
+            "four_db_distinct_material_records_upper_bound": 93902 + 256963 + (len(pbe_map) + len(r2_ids) - len(matched_pbe_phases)),
         },
         "certificate_verification": {
             "matched_pbe": {

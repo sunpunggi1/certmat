@@ -9,21 +9,21 @@ authors:
 repository-code: "https://github.com/sunpunggi1/certmat"
 url: "https://github.com/sunpunggi1/certmat"
 license: MIT
-version: "2.0.0"
-date-released: "2026-12-08"
+version: "3.0.0"
+date-released: "2026-12-13"
 identifiers:
   - type: doi
-    value: "10.26434/chemrxiv.15012737/v1"
-    description: "ChemRxiv Version 1 preprint (superseded by v2.0.0; Version 2 DOI pending)"
+    value: "10.26434/chemrxiv.15012737/v2"
+    description: "Previously posted ChemRxiv Version 2 preprint"
 preferred-citation:
   type: software
-  title: "CertMat: Formally Certified Robust Phase and Elastic Stability Verification Across Over One Million Inorganic Phase-Stability Evaluations (v2.0.0)"
+  title: "CertMat: Formally Certified Robust Phase and Elastic Stability Verification Across Over One Million Inorganic Phase-Stability Evaluations (v3.0.0)"
   authors:
     - family-names: Choi
       given-names: Hyungyu
       affiliation: "Independent Researcher"
   year: 2026
   month: 12
-  version: "2.0.0"
+  version: "3.0.0"
   repository-code: "https://github.com/sunpunggi1/certmat"
   url: "https://github.com/sunpunggi1/certmat"

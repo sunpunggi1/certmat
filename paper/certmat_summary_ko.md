@@ -1,3 +1,5 @@
+> Historical v2 summary. See [v3 manuscript](certmat_paper.md) for corrections.
+
 # CertMat 연구 최종 요약 보고서 (한국어)
 
 **프로젝트명**: `CertMat` (Certified Robust Phase & Elastic Stability Verifier)  

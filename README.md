@@ -1,6 +1,6 @@
 # CertMat: Certified Robust Phase and Elastic Stability Verifier
 
-[![ChemRxiv](https://img.shields.io/badge/ChemRxiv-10.26434%2Fchemrxiv.15012737%2Fv1-B91C1C.svg)](https://doi.org/10.26434/chemrxiv.15012737/v1)
+[![ChemRxiv](https://img.shields.io/badge/ChemRxiv-10.26434%2Fchemrxiv.15012737%2Fv1-B91C1C.svg)](https://doi.org/10.26434/chemrxiv.15012737/v2)
 [![Lean 4](https://img.shields.io/badge/Lean_4-v4.16.0_(0_sorry)-059669.svg)](lean/)
 [![Theorems](https://img.shields.io/badge/Mechanized_Theorems-53%2F53_Standard_Axioms-2563EB.svg)](results/lean_verification_report.json)
 [![Certificates](https://img.shields.io/badge/Lean_Verified_TSVs-95%2C348%2F95%2C348-7C3AED.svg)](results/)
@@ -19,7 +19,7 @@ Across **1,312,869 stability evaluations** ($\le$ **927,417** distinct material 
 
 | Benchmark Database | Scope Audited | Key Certified Findings |
 | :--- | ---: | :--- |
-| **GNoME Matched PBE vs. r2SCAN** | 117,043 x 2 | **Theorem 2 validated**: correlated elemental shifts explain $R^2 = 73.51\%$ of discrepancy variance (MAE $78.90 \to 30.96$ meV/atom). Exact-LP Fragile flags separate real r2SCAN flips with **24.65x relative risk** (`0.46%` vs. `11.36%`, ROC-AUC `0.8948`; external `Decomp Energy` proxy **5.10x** RR, `96.40%` recall). |
+| **GNoME Matched PBE vs. r2SCAN** | 117,043 x 2 | **Theorem 2 validated**: correlated elemental shifts explain $R^2 = 73.51\%$ of discrepancy variance (MAE $78.90 \to 30.96$ meV/atom). Exact-LP Fragile flags separate real r2SCAN flips with **24.65x relative risk** (`0.46%` vs. `11.36%`, ROC-AUC `0.8948` vs. uniform LP `0.8969`; external `Decomp Energy` proxy **5.10x** RR, `96.40%` recall). |
 | **GNoME PBE / r2SCAN Full** | 554,054 / 139,541 | **12,461 (2.99%)** PBE and **4,552 (3.45%)** r2SCAN nominally stable phases exhibit heterogeneous **Phase Switching** (59 / 27 critical Robust-to-Fragile reversals, up to `34.48%` / `50.52%` scale overestimation). |
 | **NIST JARVIS-DFT 3D Phase** | 93,902 | **76.06%** of 25,908 ground states are fragile under heterogeneous intervals (`69.76%` at 25 meV; `75.36%` under $\sigma_{\text{elem}}=0$ ablation). **Upstream Data Integrity Discovery:** `63,386` entries in `jdft_3d-9-24-2025.json` have `ehull > 1.0 eV/atom` consistent with dividing per-atom `optb88vdw_total_energy` a second time by $N_{\text{fu}}$ (median residual `0.00677 eV` vs. `2.605` / `2.108 eV` negative controls). |
 | **NIST JARVIS-DFT 3D Elastic** | 34,323 tensors | **11,481 (33.45%)** fail exact Born stability with Lean-verified rational strain counterexamples. Among 22,842 Born-PD crystals, **1,517 (6.64%)** are fragile under 5 GPa SO(3)-invariant Mandel perturbations (`2,643 / 11.57%` Voigt), with bidirectional Lean certificates (`MANDEL_WEYL_ROBUST` + `MANDEL_WEYL_FRAGILE`). **8.17%** (`2,805`: `2,797` pure crystal-system + `8` asymmetry-only) exceed 1 GPa even allowing VASP axis permutations. |
@@ -97,8 +97,15 @@ certmat/
 
 ---
 
+## Version 3.0.0
+
+- Clarifies the scope of 1,278,545 phase evaluations with competitors and the distinct set of 95,348 validated certificates (30,000 phase and 65,348 elastic).
+- Clarifies that the 24.65 risk ratio compares Fragile and Robust groups; it is not an improvement over the uniform LP baseline (ROC AUC 0.8948 versus 0.8969).
+- Fixes an undefined variable in the GNoME regeneration summary. Both replays of the 117,043 matched pairs retained the reported risk ratio and AUC. Archived data and certificates are unchanged.
+- Documents JARVIS snapshot anomalies without claiming a confirmed upstream cause.
+
 ## Documentation & Issue Report
-- **ChemRxiv Preprint (DOI):** [10.26434/chemrxiv.15012737/v1](https://doi.org/10.26434/chemrxiv.15012737/v1)
+- **Previously posted ChemRxiv Preprint (Version 2):** [10.26434/chemrxiv.15012737/v2](https://doi.org/10.26434/chemrxiv.15012737/v2)
 - **Full Paper (Markdown & LaTeX):** [paper/certmat_paper.md](paper/certmat_paper.md) | [paper/certmat_paper.tex](paper/certmat_paper.tex) | [paper/references.bib](paper/references.bib)
 - **Korean Summary Report (한국어 요약):** [paper/certmat_summary_ko.md](paper/certmat_summary_ko.md)
 - **NIST JARVIS Upstream Bug Report:** [usnistgov/jarvis#343](https://github.com/usnistgov/jarvis/issues/343) ([local draft](paper/jarvis_issue_draft.md))
@@ -108,12 +115,12 @@ certmat/
 If you use **CertMat** in your research, please cite the ChemRxiv preprint:
 
 ```bibtex
-@misc{choi2026certmatv2,
+@misc{choi2026certmatv3,
   title        = {CertMat: Formally Certified Robust Phase and Elastic Stability Verification Across Over One Million Inorganic Phase-Stability Evaluations},
   author       = {Choi, Hyungyu},
   year         = {2026},
   month        = dec,
-  howpublished = {GitHub release v2.0.0 / ChemRxiv Version 2 (pending DOI; supersedes V1 DOI 10.26434/chemrxiv.15012737/v1)},
+  howpublished = {GitHub release v3.0.0 (earlier preprint: ChemRxiv Version 2)},
   url          = {https://github.com/sunpunggi1/certmat}
 }
 ```
